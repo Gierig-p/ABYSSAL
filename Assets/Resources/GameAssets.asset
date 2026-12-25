@@ -23,6 +23,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 8e56e32c1331c474ab959fc340a77d2b, type: 2}
   - {fileID: 11400000, guid: 79253dbe8595d52489a159cd995ca9d4, type: 2}
   - {fileID: 11400000, guid: c97f3c0d5dbbcc5448bf831d4723d011, type: 2}
+  - {fileID: 11400000, guid: bbfc12568c691d541892745fbc38f752, type: 2}
   items:
   - {fileID: 11400000, guid: 383518b0fd51fed4ebba9a46edf3fb66, type: 2}
   - {fileID: 11400000, guid: dae36d054082d9d4b938c461be02bd8e, type: 2}
@@ -37,6 +38,7 @@ MonoBehaviour:
   - {fileID: 4345808358531226679, guid: 510fb704a66d3804fb1a432024b1c792, type: 3}
   - {fileID: 8652421693084746666, guid: a5447883c47f933429ac426932258b0f, type: 3}
   - {fileID: 5177396536526822445, guid: 8b77e70b0714dbb4c900a4a1ae918120, type: 3}
+  - {fileID: 2474527701655848056, guid: 5c25403a82841b44d8c1ca359578d577, type: 3}
   revolverCasing: {fileID: 5942630254632641645, guid: 5f8d738bb6948f94d921e1b81fd2b5c1, type: 3}
   shotgunCasing: {fileID: 585459413977111687, guid: 7f403e73e2756f44f84c7df1083a9f51, type: 3}
   liveRound: {fileID: 8183274504241080208, guid: 1721867bde3159145aa05bd299b82cd6, type: 3}
@@ -1101,3 +1103,77 @@ MonoBehaviour:
     pitchVariation: 0
     minDistance: 2
     maxDistance: 30
+  - key: bloater_hurt
+    clips:
+    - {fileID: 8300000, guid: 15491ccc138fa594ea225fd33b63d8f1, type: 3}
+    - {fileID: 8300000, guid: 54184fff4227c60448b9715466d5d0e9, type: 3}
+    - {fileID: 8300000, guid: deb240b8c8c19a1489447a52fde4523c, type: 3}
+    volume: 0.9
+    pitchVariation: 0.09
+    minDistance: 2
+    maxDistance: 32
+  - key: bloater_death
+    clips:
+    - {fileID: 8300000, guid: afe0180a467ba6c47ae2a4932916c167, type: 3}
+    - {fileID: 8300000, guid: 7f2e04f7ddb0f32458ad26f59e7113b8, type: 3}
+    volume: 1
+    pitchVariation: 0.07
+    minDistance: 2
+    maxDistance: 32
+  - key: bloater_alert
+    clips:
+    - {fileID: 8300000, guid: 3622f8aa27c2b63409f65c5a327f7e3d, type: 3}
+    - {fileID: 8300000, guid: c3d0130f7b9604e44946a43e2c1a2b48, type: 3}
+    volume: 1
+    pitchVariation: 0.06
+    minDistance: 3
+    maxDistance: 42
+  - key: bloater_idle
+    clips:
+    - {fileID: 8300000, guid: b554e01728b31d2429631d8ba50f9a18, type: 3}
+    - {fileID: 8300000, guid: 4c9a72cb222087b42801cc4cfbf26230, type: 3}
+    - {fileID: 8300000, guid: a7a88dcd89b98724c9ae57afad6caacb, type: 3}
+    volume: 0.6
+    pitchVariation: 0.12
+    minDistance: 2
+    maxDistance: 24
+  - key: bloater_chase
+    clips:
+    - {fileID: 8300000, guid: e5f6b420343424842bcce5e988af6904, type: 3}
+    - {fileID: 8300000, guid: 8c4ebf6cc07656d45aa19e2b76b338c3, type: 3}
+    - {fileID: 8300000, guid: 67c694fc162d3ee489b98dc06b7d3cec, type: 3}
+    volume: 0.8
+    pitchVariation: 0.1
+    minDistance: 2
+    maxDistance: 32
+  - key: bloater_attack
+    clips:
+    - {fileID: 8300000, guid: c2175068a562e0844a8152ccc46b8856, type: 3}
+    - {fileID: 8300000, guid: 8461ebb706658ec429b9b7309ea94928, type: 3}
+    volume: 1
+    pitchVariation: 0.08
+    minDistance: 2
+    maxDistance: 32
+  - key: bloater_swell
+    clips:
+    - {fileID: 8300000, guid: 467d0a43fc09fcc42a53a21fd98a69b8, type: 3}
+    volume: 1
+    pitchVariation: 0.03
+    minDistance: 4
+    maxDistance: 36
+  - key: explosion_wet
+    clips:
+    - {fileID: 8300000, guid: e57c30c7733ed42449098abdfcf57740, type: 3}
+    - {fileID: 8300000, guid: a40efa59cdc757c489ee2a92b948a74e, type: 3}
+    volume: 1
+    pitchVariation: 0.06
+    minDistance: 5
+    maxDistance: 70
+  - key: explosion
+    clips:
+    - {fileID: 8300000, guid: c7fe48ad0630deb499a650bc817be31a, type: 3}
+    - {fileID: 8300000, guid: 257f0d764c2e236419566318989efa8e, type: 3}
+    volume: 1
+    pitchVariation: 0.05
+    minDistance: 6
+    maxDistance: 95

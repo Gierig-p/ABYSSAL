@@ -312,6 +312,14 @@ namespace Abyssal.EditorTools
             var nm = g.GetComponent<NavMeshModifier>(); if (nm == null) nm = g.AddComponent<NavMeshModifier>(); nm.overrideArea = false; nm.ignoreFromBuild = true; var bb2 = g.GetComponent<MeshFilter>().sharedMesh.bounds; var o = g.AddComponent<NavMeshObstacle>(); o.center = bb2.center; o.size = bb2.size; o.carving = true; return d;
         }
 
+        /// <summary>Barril explosivo; o número é o identificador fixo usado no salvamento.</summary>
+        public ExplosiveBarrel Bomb(float x, float z, float up = 0f, float yaw = 0f)
+        {
+            var g = P("barrel_red", x, z, yaw, up, 1f, false); Static(g, false); var d = g.AddComponent<ExplosiveBarrel>(); d.health = 12f; d.debris = SurfaceKind.Metal; d.id = scene + "_b" + bombs++;
+            var nm = g.GetComponent<NavMeshModifier>(); nm.overrideArea = false; nm.ignoreFromBuild = true; var bb = g.GetComponent<MeshFilter>().sharedMesh.bounds; var o = g.AddComponent<NavMeshObstacle>(); o.center = bb.center; o.size = bb.size; o.carving = true; return d;
+        }
+        public int bombs;
+
         /// <summary>Placa, pôster ou pichação na parede.</summary>
         public void Sign(Room r, Side s, string tex, float pos, float up, float width)
         {

@@ -11,11 +11,11 @@ namespace Abyssal
         public string id = "";
         [Tooltip("Causa choque elétrico ao redor quando destruído.")]
         public bool electric;
-        bool broken;
+        protected bool broken;
 
         void Start() { if (reveal != null) reveal.SetActive(false); }
 
-        public DamageResult TakeDamage(in DamageInfo info)
+        public virtual DamageResult TakeDamage(in DamageInfo info)
         {
             if (broken) return default;
             health -= info.amount;

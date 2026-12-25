@@ -118,6 +118,22 @@ namespace Abyssal
             if (p.parent >= 0) Bleed(p.stumpOnBody != null ? p.stumpOnBody.transform : parts[p.parent].bone);
         }
 
+        /// <summary>Explosão forte: arranca vários membros de quem estava perto.</summary>
+        public void Dismember(Vector3 dir, float overkill)
+        {
+            int n = overkill > 1.6f ? 3 : overkill > 0.9f ? 1 : 0;
+            for (int i = 0; i < n; i++) TrySever(parts[0], dir, 0.85f);
+        }
+
+        /// <summary>O corpo inteiro vira pedaços (Inchado).</summary>
+        public void Burst()
+        {
+            foreach (var r in enemy.renderers) if (r != null) r.enabled = false;
+            foreach (var c in GetComponentsInChildren<Collider>()) c.enabled = false;
+            if (GameSettings.I.gore > 0f) SpawnGibs(enemy.Center, Vector3.up, 12);
+            Destroy(gameObject, 0.3f);
+        }
+
         void DestroyHead(Vector3 dir)
         {
             if (headGone || GameSettings.I.gore <= 0f) return;

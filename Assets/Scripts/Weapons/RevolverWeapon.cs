@@ -93,14 +93,14 @@ namespace Abyssal
             float close = phase == Phase.Close ? MathUtil.Seg(reloadT, 0.12f, CloseT) : 0f;
             float hold = (phase == Phase.Open ? MathUtil.Seg(reloadT, 0f, 0.2f) : 1f) * (1f - close);
             float flick = phase == Phase.Close ? MathUtil.Pulse(reloadT, 0.06f, 0.24f) : 0f;
-            off = Tune.V("ro", new Vector3(-0.05f, 0.03f, 0.07f)) * hold + new Vector3(0f, 0.03f * dumpK, 0f);
-            { var g = Tune.V("rg", new Vector3(-10f, -20f, 20f)); rot = new Vector3(g.x * hold - 42f * dumpK + 10f * flick, g.y * hold, g.z * hold + 14f * dumpK - 30f * flick); }
+            off = new Vector3(-0.05f, 0.03f, 0.07f) * hold + new Vector3(0f, 0.03f * dumpK, 0f);
+            rot = new Vector3(-10f * hold - 42f * dumpK + 10f * flick, -20f * hold, 20f * hold + 14f * dumpK - 30f * flick);
             ReloadVisual(MathUtil.Smooth01(openK));
 
             Vector3 axis = InModel(cylinder.position); float d = LoadAngle * Mathf.Deg2Rad;
             Quaternion craneRot = Quaternion.Inverse(model.rotation) * crane.rotation;
             Vector3 chamber = axis + craneRot * new Vector3(Mathf.Sin(d), Mathf.Cos(d), 0f) * 0.0158f;
-            Quaternion pinch = Seen("rl", HandLoad), slap = Seen("re", HandEject);
+            Quaternion pinch = Seen(HandLoad), slap = Seen(HandEject);
             bool carry = false; Vector3 at = chamber;
             switch (phase)
             {
@@ -145,7 +145,7 @@ namespace Abyssal
                     break;
                 case Phase.Close:
                     // A mão acompanha o tambor até travar, se estiver livre; senão o pulso fecha sozinho.
-                    if (reloadT < 0.24f) hand.Follow(model, axis + craneRot * new Vector3(-0.01f, 0.05f, 0f), Seen("rc", HandClose), HandGrip.Palm);
+                    if (reloadT < 0.24f) hand.Follow(model, axis + craneRot * new Vector3(-0.01f, 0.05f, 0f), Seen(HandClose), HandGrip.Palm);
                     if (!done && reloadT >= 0.22f) { done = true; AudioManager.Play2D("revolver_close"); cylinderTarget += 360f; kickRot.Kick(new Vector3(0f, 40f, -90f)); }
                     if (reloadT >= CloseT) { Reloading = false; phase = Phase.None; openK = 0f; ReloadVisual(0f); SyncRounds(Mag); }
                     break;

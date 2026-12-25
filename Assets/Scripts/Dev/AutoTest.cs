@@ -41,7 +41,7 @@ namespace Abyssal
             AudioListener.volume = 0f;
             yield return null; yield return null;
             string m = AutoTestArgs.Mode;
-            IEnumerator run = m == "arena" ? Arena() : m == "level1" ? Level(1) : m == "level2" ? Level(2) : m == "menu" ? Menu() : m == "ending" ? Ending() : m == "items" ? Items() : m == "reload" ? Reload() : m == "tour1" ? Tour(1) : m == "tour2" ? Tour(2) : m == "tour0" || m == "touror" ? Tour(0) : Perf();
+            IEnumerator run = m == "arena" ? Arena() : m == "level1" ? Level(1) : m == "level2" ? Level(2) : m == "menu" ? Menu() : m == "ending" ? Ending() : m == "items" ? Items() : m == "reload" ? Reload() : m == "blast" ? Blast() : m == "tour1" ? Tour(1) : m == "tour2" ? Tour(2) : m == "tour0" || m == "touror" ? Tour(0) : Perf();
             yield return StartCoroutine(run);
             Finish();
         }
@@ -101,7 +101,7 @@ namespace Abyssal
             yield return AimAt(p.EyePosition + fwd * 10f); yield return Shot("revolver");
 
             // Poses isoladas dos inimigos.
-            for (int k = 0; k < 4; k++)
+            for (int k = 0; k < 5; k++)
             {
                 var e = Spawn((EnemyKind)k, at + fwd * 3f, false); yield return new WaitForSeconds(0.4f); yield return AimAt(e.Center + Vector3.up * 0.1f); yield return Shot("inimigo_" + e.data.kind);
                 Destroy(e.gameObject); yield return null;
@@ -143,7 +143,7 @@ namespace Abyssal
             p.vitals.Restore(30f, 10f); int mk = p.inventory.Medkits; yield return Press(GameInput.Medkit, 1f); Check("kit médico cura", p.vitals.Health > 60f && p.inventory.Medkits == mk - 1, "vida " + p.vitals.Health); yield return Press(GameInput.Potion, 1f); Check("poção restaura mana", p.vitals.Mana > 45f, "mana " + p.vitals.Mana);
             // Luta completa: cada tipo com IA ativa, depois grupo misto.
             p.vitals.Restore(100f, 100f); p.vitals.Invulnerable = false; float taken = 0f; void Took(float v, Vector3 s) => taken += v; GameEvents.PlayerDamaged += Took;
-            for (int k = 0; k < 4; k++)
+            for (int k = 0; k < 5; k++)
             {
                 p.vitals.Restore(100f, 100f); p.Teleport(at, start.eulerAngles.y); taken = 0f; var e = Spawn((EnemyKind)k, at + fwd * 9f); e.brain.Engage(true); GameInput.Bot.move = Vector2.zero; float t0 = Time.time; yield return Until(() => taken > 0f || !p.vitals.Alive, 14f);
                 Check("IA ataca: " + e.data.displayName, taken > 0f, "dano " + taken + " em " + (Time.time - t0).ToString("0.0") + " s"); yield return AimAt(e.Center, 0.02f); yield return Shot("ataque_" + e.data.kind); if (!p.vitals.Alive) break; Destroy(e.gameObject); yield return null;
@@ -230,6 +230,45 @@ namespace Abyssal
         {
             SaveSystem.Current.previousStats = new RunStats { time = 730f, kills = 75, headshots = 31, shots = 160, hits = 108, powersUsed = 22, secrets = 4, deaths = 1 };
             GameManager.I.Load(GameManager.EndingScene); yield return new WaitForSeconds(2f); for (int i = 0; i < 6; i++) { yield return Shot("final"); yield return new WaitForSeconds(4.6f); } yield return new WaitForSeconds(4f); yield return Shot("final_tela"); Check("cena final", SceneManager.GetActiveScene().name == GameManager.EndingScene);
+        }
+
+        /// <summary>Explosões: barris, reação em cadeia, proteção das paredes e o Inchado.</summary>
+        IEnumerator Blast()
+        {
+            yield return LoadGame(GameManager.Arena); Clear(); yield return null; GameInput.Bot.active = true; var p = PlayerRig.I; var start = LevelManager.I.playerStart; Vector3 fwd = start.forward, right = start.right, at = start.position;
+            float taken = 0f; void Took(float v, Vector3 s) => taken += v; GameEvents.PlayerDamaged += Took;
+            void Home() { p.Teleport(at, start.eulerAngles.y); p.vitals.Restore(100f, 100f); p.inventory.Restore(new InventoryState { mana = 100f, revolverMag = 6, revolverReserve = 72, hasLevitate = true, hasFreeze = true }); taken = 0f; }
+            var bombs = new List<ExplosiveBarrel>(FindObjectsByType<ExplosiveBarrel>(FindObjectsSortMode.None)); Check("barris na arena", bombs.Count == 4, bombs.Count.ToString()); if (bombs.Count < 4) yield break;
+            foreach (var x in bombs) x.transform.position += Vector3.up * 40f;
+            void Put(ExplosiveBarrel x, Vector3 q) { NavMesh.SamplePosition(q, out var h, 3f, NavMesh.AllAreas); x.transform.position = h.position; Physics.SyncTransforms(); }
+
+            // Parede protege: barril de um lado, inimigo do outro.
+            Home(); Vector3 a = default, w = default; for (float z = 7f; z < 16f; z += 0.5f) { a = new Vector3(-7.2f, at.y, z); w = new Vector3(-9.6f, at.y, z); if (Physics.Linecast(a + Vector3.up * 0.6f, w + Vector3.up * 0.3f, Layers.World) && Physics.Linecast(a + Vector3.up * 0.6f, w + Vector3.up * 1.7f, Layers.World) && NavMesh.SamplePosition(w, out _, 0.4f, NavMesh.AllAreas) && NavMesh.SamplePosition(a, out _, 0.4f, NavMesh.AllAreas)) break; } Put(bombs[0], a); var hid = Spawn(EnemyKind.Deformado, w, false); var open = Spawn(EnemyKind.Deformado, a + Vector3.right * 2.4f, false); yield return new WaitForSeconds(0.4f);
+            bool wall = Physics.Linecast(bombs[0].transform.position + Vector3.up * 0.6f, hid.Center, Layers.World); float hidHp = hid.Health; bombs[0].TakeDamage(new DamageInfo { amount = 50f, type = DamageType.Bullet, fromPlayer = true }); yield return new WaitForSeconds(0.2f);
+            Check("explosão mata quem está exposto", !open.Alive); Check("parede protege da explosão", wall && hid.Alive && hid.Health == hidHp, "parede " + wall + ", vida " + hid.Health); Clear(); yield return null;
+
+            // Tiro no barril, reação em cadeia e cada tipo de inimigo por perto.
+            Home(); for (int i = 1; i < 3; i++) Put(bombs[i], at + fwd * (8f + (i - 1) * 3.4f)); var near = new List<Enemy>(); for (int k = 0; k < 4; k++) near.Add(Spawn((EnemyKind)k, at + fwd * (8.2f + k * 1.2f) + right * (k % 2 == 0 ? 1.4f : -1.4f), false)); yield return new WaitForSeconds(0.5f); yield return AimAt(bombs[1].transform.position + Vector3.up * 0.7f); yield return Shot("barril");
+            float t0 = Time.time, t1 = -1f, t2 = -1f; GameInput.Bot.fire = true; while (Time.time - t0 < 1.5f && t2 < 0f) { yield return null; GameInput.Bot.fire = false; if (t1 < 0f && bombs[1] == null) { t1 = Time.time; yield return Shot("explosao"); } if (t2 < 0f && bombs[2] == null) t2 = Time.time; }
+            yield return new WaitForSeconds(0.08f); yield return Shot("explosao_b"); yield return new WaitForSeconds(0.2f); yield return Shot("explosao_c");
+            Check("tiro detona o barril", t1 > 0f); Check("explosão em cadeia com atraso", t2 > t1 && t2 - t1 < 0.6f, (t2 - t1).ToString("0.00") + " s"); int dead = near.FindAll(e => e == null || !e.Alive).Count; Check("inimigos perto do barril morrem", dead >= 3, dead + "/4"); Check("jogador longe não se fere", taken == 0f, taken.ToString("0")); yield return new WaitForSeconds(0.8f); yield return Shot("explosao_fim"); Clear(); yield return null;
+
+            // Eletricidade.
+            Home(); Put(bombs[3], at + fwd * 9f); yield return new WaitForSeconds(0.3f); yield return AimAt(bombs[3].transform.position + Vector3.up * 0.5f); yield return Click(true); yield return new WaitForSeconds(0.6f); Check("eletricidade detona o barril", bombs[3] == null);
+
+            // Inchado corre, incha e explode; fere o jogador e quem estiver perto.
+            Home(); var b = Spawn(EnemyKind.Inchado, at + fwd * 9f); var victim = Spawn(EnemyKind.Deformado, at + fwd * 2.6f + right * 1.2f, false); b.brain.Engage(false); b.brain.Set(EnemyStateId.Chase); b.brain.Senses.Inform(p.transform.position); t0 = Time.time; yield return Until(() => b == null || b.brain.State == EnemyStateId.Attack, 8f); t1 = Time.time; float gap = b != null ? Vector3.Distance(b.transform.position, p.transform.position) : 0f; int sn = 0;
+            while (b != null && b.Alive && Time.time - t1 < 3f) { yield return AimAt(b.Center, 0.02f); if (Time.time - t1 > sn * 0.28f) { yield return Shot("inchado_" + sn); sn++; } }
+            t2 = Time.time; yield return new WaitForSeconds(0.15f); yield return Shot("inchado_explode"); Check("inchado chega perto e para", gap > 1f && gap < 2.6f, gap.ToString("0.0") + " m em " + (t1 - t0).ToString("0.0") + " s"); Check("explode depois do aviso", t2 - t1 > 0.7f && t2 - t1 < 1.3f, (t2 - t1).ToString("0.00") + " s"); Check("explosão do inchado fere o jogador", taken > 10f && taken < 60f, taken.ToString("0")); Check("explosão do inchado mata inimigo próximo", !victim.Alive); Clear(); yield return null;
+
+            // Fugir durante o aviso funciona.
+            Home(); b = Spawn(EnemyKind.Inchado, at + fwd * 6f); b.brain.Engage(false); b.brain.Set(EnemyStateId.Chase); b.brain.Senses.Inform(p.transform.position); yield return Until(() => b == null || b.brain.State == EnemyStateId.Attack, 8f);
+            Vector3 away = MathUtil.Flat(p.transform.position - b.transform.position).normalized; away = NavMesh.Raycast(p.transform.position, p.transform.position + away * 5f, out _, NavMesh.AllAreas) ? fwd : away; p.Teleport(at + right * 0.01f, Quaternion.LookRotation(NavMesh.Raycast(at, at + right * 5f, out _, NavMesh.AllAreas) ? -right : right).eulerAngles.y); GameInput.Bot.move = Vector2.up; GameInput.Bot.run = true; yield return Until(() => b == null || !b.Alive, 3f); yield return null; GameInput.Bot.move = Vector2.zero; GameInput.Bot.run = false; Check("dá para fugir correndo", taken < 12f, "dano " + taken.ToString("0")); Clear(); yield return null;
+
+            // Um tiro de longe detona no lugar; congelado apenas quebra.
+            Home(); b = Spawn(EnemyKind.Inchado, at + fwd * 8f, false); victim = Spawn(EnemyKind.Atirador, at + fwd * 8f + right * 1.6f, false); yield return new WaitForSeconds(0.4f); yield return AimAt(b.Center); yield return Click(); yield return new WaitForSeconds(0.25f); Check("um tiro mata e detona o inchado", (b == null || !b.Alive) && !victim.Alive && taken == 0f, "vítima " + victim.Health); Clear(); yield return null;
+            Home(); yield return Press(GameInput.Power3, 0.6f); b = Spawn(EnemyKind.Inchado, at + fwd * 5f, false); victim = Spawn(EnemyKind.Executor, at + fwd * 5f + right * 1.5f, false); yield return new WaitForSeconds(0.4f); yield return AimAt(b.Center); yield return Click(true); yield return new WaitForSeconds(0.5f); yield return Shot("inchado_gelo"); Check("congelado quebra sem explodir", (b == null || !b.Alive) && victim.Alive && victim.Health > victim.data.health - 20f, "vizinho " + victim.Health);
+            GameEvents.PlayerDamaged -= Took;
         }
 
         /// <summary>Fotografa a recarga de cada arma quadro a quadro, com e sem poder no meio.</summary>

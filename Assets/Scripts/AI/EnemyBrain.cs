@@ -66,6 +66,7 @@ namespace Abyssal
             {
                 case EnemyKind.Deformado: states[EnemyStateId.Chase] = new MeleeChaseState(this); states[EnemyStateId.Attack] = new MeleeAttackState(this); break;
                 case EnemyKind.Cao: states[EnemyStateId.Chase] = new DogChaseState(this); states[EnemyStateId.Attack] = new DogAttackState(this); break;
+                case EnemyKind.Inchado: states[EnemyStateId.Chase] = new BloaterChaseState(this); states[EnemyStateId.Attack] = new BloaterFuseState(this); break;
                 default: states[EnemyStateId.Chase] = new RangedChaseState(this); states[EnemyStateId.Attack] = new RangedAttackState(this); break;
             }
         }

@@ -95,7 +95,7 @@ namespace Abyssal
                     // Sem a mão (poder em uso) o cartucho espera suspenso onde estava.
                     if (!hand.Holding) reloadT -= dt;
                     float k = Mathf.Clamp01(reloadT / data.reloadTime);
-                    Quaternion gateRot = Quaternion.Inverse(model.rotation) * gate.rotation, hr = Seen("sl", HandLoad);
+                    Quaternion gateRot = Quaternion.Inverse(model.rotation) * gate.rotation, hr = Seen(HandLoad);
                     Vector3 mouth = InModel(gate.position) - gateRot * Vector3.forward * 0.05f, bag = InModel(hand.Pouch);
                     // Bolsa → boca do tubo → empurra com o polegar → volta para buscar o próximo.
                     float fly = MathUtil.Seg(k, 0.06f, 0.5f), push = MathUtil.Seg(k, 0.52f, 0.74f), back = MathUtil.Seg(k, 0.78f, 1f);

@@ -33,6 +33,7 @@ namespace Abyssal
         {
             if (!Charged) { nextTick = Time.time; AudioManager.Play("water_electric", box.bounds.ClosestPoint(PlayerRig.I != null ? PlayerRig.I.transform.position : transform.position)); }
             until = Mathf.Max(until, Time.time + duration); byPlayer = fromPlayer;
+            foreach (var c in Physics.OverlapBox(box.bounds.center, box.bounds.extents + Vector3.up * 0.3f, Quaternion.identity, Layers.Solid, QueryTriggerInteraction.Ignore)) c.GetComponentInParent<ExplosiveBarrel>()?.Electrify(duration, fromPlayer);
         }
 
         void Update()

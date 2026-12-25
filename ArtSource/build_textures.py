@@ -95,6 +95,8 @@ def characters():
     atlas("gunner", {(0,0):skin(SK_PALE,21,'#4a2a48'),(1,0):cloth(MUST,22).stain('#17130e',2,3,0.6,.15,.6),(2,0):emblem(MUST,23),(3,0):cloth(MUST,24).stain('#5c0d10',5,4,0.62,.08,.8),(0,1):flesh(25),(1,1):bone(26),(2,1):metal(METAL,27,0.4),(3,1):belt(28),(0,2):skin(['#30151c','#5a2832','#8a4450','#b96e6c'],29,'#e0a8a0'),(1,2):cloth(['#16110c','#2a2017','#443424','#5e4a34'],30),(0,3):lens(),(1,3):cloth(DARK,32)}, 'gun')
     atlas("brute", {(0,0):skin(SK_PALE,41,'#4a2a48'),(1,0):cloth(NAVY,42),(2,0):vest(43),(3,0):cloth(NAVY,44).stain('#5c0d10',5,4,0.66,.08,.8),(0,1):flesh(45),(1,1):bone(46),(2,1):metal(METAL,47,0.5),(3,1):belt(48),(0,2):shell(49),(1,2):metal(['#1f1512','#3b2318','#5c3520','#80502f'],50,0.5),(0,3):metal(DARK,51,0.3),(1,3):cloth(DARK,52)}, 'bru')
     atlas("dog", {(0,0):skin(SK_DOG,61,'#7a1c22'),(1,0):ribs(SK_DOG,62),(2,0):skin(SK_DOG,63),(3,0):flesh(64).stain('#d8cfa8',3,5,0.66,.08,.9),(0,1):flesh(65),(1,1):bone(66),(2,1):glowskin(SK_DOG,67,'#5ad8f0'),(3,1):belt(68),(0,2):shell(69),(1,2):skin(['#1c3036','#2f5058','#4c7c80','#82b4aa'],70),(0,3):skin(SK_DOG,71),(1,3):cloth(DARK,72)}, 'dog')
+    SK_BLO = ['#3a3a1e','#6b6a36','#98934f','#c4bb72','#e3dba0']
+    atlas("bloater", {(0,0):skin(SK_BLO,91,'#5c1a2c'),(1,0):ribs(SK_BLO,92),(2,0):glowskin(['#5a3a10','#94661c','#c79a30','#e8cc5c','#fff0a0'],93,'#d8ff50'),(3,0):cloth(SUIT,94).stain('#5c0d10',4,4,0.62,.08,.8),(0,1):flesh(95),(1,1):bone(96),(2,1):metal(METAL,97,0.75),(3,1):belt(98),(0,2):shell(99),(1,2):glowskin(['#4a1c10','#8a3418','#c0581c','#e88c2c','#ffc860'],100,'#ffb030'),(0,3):skin(SK_BLO,101,'#8a2030'),(1,3):cloth(DARK,102)}, 'mut')
     glove = lambda s: cloth(['#1c140d','#33251a','#4d3a28','#6b543a'],s).scratches(s,8,'#a08660',0.4)
     atlas("hands", {(0,0):skin(['#4a3028','#7a5243','#a87860','#cf9f82','#e6bfa0'],81),(1,0):glove(82),(2,0):cloth(['#262a24','#3c4238','#575e4e','#747a66'],83).stain('#5c0d10',4,4,0.64,.08,.8),(3,0):cloth(['#cfc8b0','#b5ad94','#938b74'],84).stain('#6a1010',4,4,0.55,.1,.8),(0,1):glowskin(['#18262c','#2b444a','#46676a','#6c918c','#9ab8a8'],85,'#c8ffff'),(1,1):skin(BONE,86),(2,1):shell(87),(3,1):skin(FLESH,88),(0,2):skin(['#18262c','#2b444a','#46676a','#6c918c','#9ab8a8'],89,'#16343c'),(1,2):metal(METAL,90,0.3)}, None)
     # armas
@@ -245,4 +247,7 @@ def ui():
     y,x = np.mgrid[0:64,0:64]; X,Y=(x-31.5)/32,(y-31.5)/32; R=np.sqrt(X*X+Y*Y); A=np.arctan2(Y,X); hb = np.ones((64,64,4)); hb[...,3] = (R>0.52)&(R<0.52+0.4*np.abs(np.sin(A*6))**5+0.05)&(np.abs(np.sin(A*2+1.57*0))>0.25); png(f"{U}/hit_burst.png", hb)
     y,x = np.mgrid[0:32,0:112]; da = np.ones((32,112,4)); R2 = np.sqrt((x-55.5)**2+(y-150.0)**2); k = np.clip(1-np.abs(x-55.5)/54,0,1); da[...,3] = np.floor(np.clip((R2>128)*(R2<128+18*k),0,1)*k*1.6*4)/4; da[...,3] = np.clip(da[...,3],0,1); png(f"{U}/damage_arc.png", da)
 
-for f in (characters, environment, decals, ui): f(); print("ok", f.__name__)
+import sys
+for f in (characters, environment, decals, ui):
+    if '--' in sys.argv and f.__name__ not in sys.argv[sys.argv.index('--')+1:]: continue
+    f(); print("ok", f.__name__)

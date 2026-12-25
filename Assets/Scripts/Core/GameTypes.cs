@@ -2,11 +2,11 @@ using UnityEngine;
 
 namespace Abyssal
 {
-    public enum DamageType { Bullet, Shell, Shock, Frost, Fall, Melee, Environment }
+    public enum DamageType { Bullet, Shell, Shock, Frost, Fall, Melee, Environment, Explosion }
     public enum BodyPart { Torso, Head, Arm, Leg }
     public enum WeaponKind { Revolver, Shotgun }
     public enum AbilityKind { Shock, Levitate, Freeze }
-    public enum EnemyKind { Deformado, Atirador, Executor, Cao }
+    public enum EnemyKind { Deformado, Atirador, Executor, Cao, Inchado }
     public enum ItemKind { Medkit, ManaPotion, RevolverAmmo, ShotgunAmmo, ShotgunPickup, LevitatePower, FreezePower }
     public enum SurfaceKind { Concrete, Metal, Glass, Wood, Flesh, Water }
 

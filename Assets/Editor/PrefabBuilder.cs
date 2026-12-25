@@ -40,7 +40,7 @@ namespace Abyssal.EditorTools
             ga = AssetDatabase.LoadAssetAtPath<GameAssets>("Assets/Resources/GameAssets.asset");
             if (ga == null) { ga = ScriptableObject.CreateInstance<GameAssets>(); AssetDatabase.CreateAsset(ga, "Assets/Resources/GameAssets.asset"); }
             DataAssets(); Materials(); Ui(); Sounds(); SmallPrefabs(); Pickups(); PlayerPrefab();
-            ga.enemyPrefabs = new[] { Humanoid(EnemyKind.Deformado, "mutant"), Humanoid(EnemyKind.Atirador, "gunner"), Humanoid(EnemyKind.Executor, "brute"), Dog() };
+            ga.enemyPrefabs = new[] { Humanoid(EnemyKind.Deformado, "mutant"), Humanoid(EnemyKind.Atirador, "gunner"), Humanoid(EnemyKind.Executor, "brute"), Dog(), Humanoid(EnemyKind.Inchado, "bloater") };
             EditorUtility.SetDirty(ga); AssetDatabase.SaveAssets();
             Debug.Log("Prefabs gerados");
         }
@@ -64,6 +64,8 @@ namespace Abyssal.EditorTools
                 Data<EnemyData>("Atirador", d => { d.kind = EnemyKind.Atirador; d.displayName = "Atirador"; d.health = 100f; d.chaseSpeed = 3.5f; d.acceleration = 18f; d.turnSpeed = 420f; d.sightRange = 32f; d.reactionTime = .55f; d.attackDamage = 12f; d.attackInterval = 1.5f; d.attackRange = 26f; d.attackWindup = .4f; d.preferredMin = 10f; d.preferredMax = 20f; d.accuracy = .55f; d.magazine = 6; d.reloadTime = 2.4f; d.painThreshold = 34f; d.mass = 75f; d.dropItem = ItemKind.RevolverAmmo; d.dropMin = 3; d.dropMax = 5; }),
                 Data<EnemyData>("Executor", d => { d.kind = EnemyKind.Executor; d.displayName = "Executor"; d.health = 200f; d.patrolSpeed = 1.2f; d.chaseSpeed = 3.8f; d.acceleration = 14f; d.turnSpeed = 300f; d.sightRange = 26f; d.reactionTime = .5f; d.attackDamage = 30f; d.attackInterval = 2f; d.attackRange = 11f; d.attackWindup = .55f; d.preferredMin = 3f; d.preferredMax = 8f; d.magazine = 5; d.reloadTime = 3f; d.painThreshold = 80f; d.mass = 120f; d.dropItem = ItemKind.ShotgunAmmo; d.dropMin = 2; d.dropMax = 3; }),
                 Data<EnemyData>("Cao Abissal", d => { d.kind = EnemyKind.Cao; d.displayName = "Cão Abissal"; d.health = 40f; d.patrolSpeed = 1.8f; d.chaseSpeed = 8.5f; d.acceleration = 34f; d.turnSpeed = 620f; d.hearingMultiplier = 1.4f; d.attackDamage = 10f; d.attackInterval = 1f; d.attackRange = 1.5f; d.attackWindup = .22f; d.leapDamage = 15f; d.leapRange = 6f; d.leapCooldown = 3f; d.painThreshold = 18f; d.mass = 35f; }),
+                // No Inchado, "leap" guarda o raio e o dano da explosão contra outros inimigos; "attackDamage" é o dano no jogador.
+                Data<EnemyData>("Inchado", d => { d.kind = EnemyKind.Inchado; d.displayName = "Inchado"; d.health = 1f; d.patrolSpeed = 1.1f; d.chaseSpeed = 6.6f; d.acceleration = 26f; d.turnSpeed = 480f; d.sightRange = 24f; d.reactionTime = .45f; d.attackDamage = 45f; d.attackRange = 2.1f; d.attackWindup = .9f; d.leapDamage = 130f; d.leapRange = 4f; d.painThreshold = 999f; d.mass = 55f; }),
             };
             ga.items = new[]
             {
@@ -234,7 +236,7 @@ namespace Abyssal.EditorTools
             var d = ga.enemies[(int)kind]; var go = new GameObject(d.displayName); bool brute = kind == EnemyKind.Executor;
             var e = Base(go, d, brute ? 1.95f : 1.85f, brute ? .42f : .34f);
             var m = ModelLib.Build(model, true); m.name = "Modelo"; m.transform.SetParent(go.transform, false);
-            var an = go.AddComponent<HumanoidAnimator>(); e.animator = an; an.style = kind == EnemyKind.Deformado ? HumanoidAnimator.Style.Brawler : brute ? HumanoidAnimator.Style.Shotgun : HumanoidAnimator.Style.Pistol;
+            var an = go.AddComponent<HumanoidAnimator>(); e.animator = an; an.style = kind == EnemyKind.Deformado || kind == EnemyKind.Inchado ? HumanoidAnimator.Style.Brawler : brute ? HumanoidAnimator.Style.Shotgun : HumanoidAnimator.Style.Pistol;
             an.root = F(m, "Hips"); an.spine = F(m, "Spine"); an.head = F(m, "Head"); an.upperArmL = F(m, "UpperArmL"); an.foreArmL = F(m, "ForeArmL"); an.handL = F(m, "HandL"); an.upperArmR = F(m, "UpperArmR"); an.foreArmR = F(m, "ForeArmR"); an.handR = F(m, "HandR");
             an.thighL = F(m, "ThighL"); an.shinL = F(m, "ShinL"); an.footL = F(m, "FootL"); an.thighR = F(m, "ThighR"); an.shinR = F(m, "ShinR"); an.footR = F(m, "FootR");
             an.bones = new[] { an.root, an.spine, an.head, an.upperArmL, an.foreArmL, an.handL, an.upperArmR, an.foreArmR, an.handR, an.thighL, an.shinL, an.footL, an.thighR, an.shinR, an.footR };
@@ -255,6 +257,7 @@ namespace Abyssal.EditorTools
             e.ragdoll.headPieces = new[] { hm.gameObject }; e.ragdoll.headStump = F(m, "Stump_Head").gameObject;
 
             if (kind == EnemyKind.Deformado) { an.weapon = F(m, "Weapon"); e.ragdoll.heldWeapon = an.weapon.gameObject; }
+            else if (kind == EnemyKind.Inchado) an.sac = F(m, "Sac");
             else
             {
                 var w = Weapon(brute ? "shotgun_world" : "revolver_world", F(m, "WeaponR")); an.weapon = w.transform; e.ragdoll.heldWeapon = w;

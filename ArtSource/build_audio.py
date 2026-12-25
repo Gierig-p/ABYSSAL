@@ -181,10 +181,16 @@ def ending(i):
         x = x+mix(d,*[(at,sum(np.sin(2*np.pi*f*(1+dt)*t+RS.rand()*6) for dt in (-.0025,0,.003))*e,.13) for f in fs])
     for k,(at,f) in enumerate(((2,440),(3.5,523.3),(5,493.9),(8,440),(9.5,349.2),(13,392),(14.5,493.9),(16,587.3),(20,659.3),(22,587.3),(23.5,523.3),(26,523.3),(28,698.5),(31,659.3),(32.5,784))): x = x+mix(d,(at,tone(3,f,.9,0),.2))
     x = reverb(x,3,.55,70,3000,0); t = T(len(x)/SR); return x*np.minimum(1,t/2)*np.minimum(1,(t[-1]-t+.01)/4)
+# Sons novos entram sempre no fim: a semente depende da posição na lista.
+BL = [(380,1),(820,.9),(1300,.4)]; creature("bloater_",BL,88,.85,.6,32)
+snd("bloater_swell",1,.03,4,36)(lambda i: mix(1.0,(0,voice(.95,70,BL,.8,.9,contour=[(0,.7),(.6,1.5),(1,3.4)],atk=.05,dist=4),1),(0,sweep(.95,70,520,-1.7)*np.minimum(1,T(.95)/.7)**2,.7),(0,filt(noise(.95),300,2600)*(T(.95)/.95)**2*(.5+.5*np.sign(np.sin(2*np.pi*np.cumsum(8+34*(T(.95)/.95)**2)/SR))),1.2)))
+snd("explosion_wet",1,.06,5,70,2)(lambda i: reverb(mix(1.5,(0,filt(noise(.05),700,9000)*env(.05,.012,.0002),2.4),(0,sweep(.7,120,28,12)*env(.7,.2,.001),2.6),(0,filt(noise(.9),60,1300)*env(.9,.13,.001),3),(.01,splat(.9,180,2600,3),1.6),(.1,splat(.8,300,3000,2),.8)),.8,.25,120,2400,.5))
+snd("explosion",1,.05,6,95,2)(lambda i: reverb(sat(mix(2.2,(0,filt(noise(.04),1500,14000)*env(.04,.006,.0002),3),(0,sweep(1.2,95,22,8)*env(1.2,.36,.001),3),(0,filt(noise(2.0),35,900)*env(2.0,.32,.001),4.2),(0,filt(noise(.6),400,4200)*env(.6,.07,.0006),1.8),*[(RS.uniform(.12,1.1),clunk(RS.uniform(300,900),.25,.04),RS.uniform(.08,.3)) for _ in range(9)]),2.4),1.2,.35,90,2200,.7))
 if __name__ == "__main__":
     a = sys.argv[sys.argv.index("--")+1] if "--" in sys.argv else "0/1"; k, n = map(int,a.split("/")); os.makedirs(OUT,exist_ok=True); bad = []
+    only = sys.argv[sys.argv.index("--")+2:] if "--" in sys.argv else []
     for j,(key,(fn,cnt)) in enumerate(S.items()):
-        if j % n != k: continue
+        if j % n != k or (only and not any(key.startswith(o) for o in only)): continue
         RS.seed(1000+j)
         for i in range(cnt):
             x = norm(np.asarray(fn(i),float)); assert np.all(np.isfinite(x)), key

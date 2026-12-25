@@ -153,7 +153,7 @@ namespace Abyssal
         protected Vector3 InModel(Vector3 world) => model.InverseTransformPoint(world);
 
         /// <summary>Orientação da mão descrita do ponto de vista do jogador, convertida para o espaço da arma.</summary>
-        protected Quaternion Seen(string name, Vector3 e) => Quaternion.Inverse(model.rotation) * rig.cam.cam.transform.rotation * Quaternion.Euler(Tune.V(name, e));
+        protected Quaternion Seen(Vector3 e) => Quaternion.Inverse(model.rotation) * rig.cam.cam.transform.rotation * Quaternion.Euler(e);
 
         /// <summary>Mostra a munição presa entre os dedos; fica suspensa no lugar se a mão for usar um poder.</summary>
         protected void Carry(Transform item, Vector3 localPos, Quaternion localRot, bool show)

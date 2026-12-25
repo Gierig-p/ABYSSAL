@@ -31,7 +31,7 @@ namespace Abyssal
             int index = 0, count = 0;
             foreach (var e in Enemy.Active)
             {
-                if (e.brain == null || e.brain.IsRanged || !e.brain.Senses.Alerted) continue;
+                if (e.brain == null || e.brain.IsRanged || e.data.kind == EnemyKind.Inchado || !e.brain.Senses.Alerted) continue;
                 if (e.brain == b) index = count;
                 count++;
             }

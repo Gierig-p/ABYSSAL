@@ -52,6 +52,9 @@ def crate_metal():
     p = Prop("crate_metal"); p.box("metal_trim",(0,.55,0),(1.5,1.06,1.0),bevel=.05); p.box("hazard",(0,.55,.5),(1.3,.16,.02)); p.box("hazard",(0,.55,-.5),(1.3,.16,.02)); [p.box("wall_rust",(x,.55,z),(.1,1.1,.1)) for x in (-.7,.7) for z in (-.45,.45)]; [p.cyl("brass",(x,.85,.5),(x,.85,.54),.05) for x in (-.4,.4)]; return p.m
 def barrel():
     p = Prop("barrel"); p.cyl("wall_rust",(0,0,0),(0,.92,0),.3,n=12); [p.cyl("metal_trim",(0,y-.02,0),(0,y+.02,0),.315,n=12) for y in (.03,.32,.62,.9)]; p.cyl("dark",(.12,.92,0),(.12,.935,0),.05,n=6); p.box("hazard",(0,.47,.27),(.3,.16,.08)); return p.m
+def barrel_red():
+    p = Prop("barrel_red"); p.cyl("red",(0,0,0),(0,.94,0),.31,n=12); [p.cyl("metal_trim",(0,y-.02,0),(0,y+.02,0),.325,n=12) for y in (.03,.32,.64,.92)]; p.cyl("hazard",(0,.38,0),(0,.58,0),.316,n=12)
+    p.cyl("glow_red",(0,.94,0),(0,.965,0),.2,n=10); p.cyl("dark",(.0,.965,0),(.0,1.0,0),.07,n=6); [p.box("glow_amber",(.318*math.sin(a),.79,.318*math.cos(a)),(.1,.1,.02),r=(0,math.degrees(a),45)) for a in (0,2.09,4.19)]; return p.m
 def cylinder_gas(): p = Prop("gas"); p.cyl("wall_panel",(0,0,0),(0,1.15,0),.12,n=9); p.ball("wall_panel",(0,1.15,0),(.12,.1,.12),9,4); p.cyl("brass",(0,1.22,0),(0,1.33,0),.03,n=6); p.cyl("red",(0,1.33,0),(0,1.35,0),.06,n=7); p.cyl("hazard",(0,.75,0),(0,.86,0),.123,n=9); return p.m
 def lab_tank(broken=False):
     p = Prop("lab_tank_broken" if broken else "lab_tank"); p.cyl("metal_trim",(0,0,0),(0,.35,0),.72,.62,14); p.cyl("brass",(0,.35,0),(0,.42,0),.64,.6,14); p.cyl("metal_trim",(0,2.45,0),(0,2.9,0),.6,.72,14); p.cyl("brass",(0,2.38,0),(0,2.46,0),.6,.64,14)
@@ -190,4 +193,4 @@ def world_weapons():
     for f, n in ((W.revolver,"revolver_world"),(W.shotgun,"shotgun_world")):
         m = f(); m.name = n; m.parts = [p for p in m.parts if p.tex != "hands" and not p.name.startswith("Round")]; m.by = {p.name:p for p in m.parts}; out.append(m)
     return out
-ALL = [bed,bunk,locker,lambda:locker(True),shelf,desk,chair,stool,mess_table,crate,crate_small,crate_metal,barrel,cylinder_gas,lab_tank,lambda:lab_tank(True),op_table,op_lamp,console,monitor_wall,generator,boiler,pump,valve,pipes,pipe_v,sink,toilet,stove,counter,column,rib,railing,lamp_wall,lamp_tube,lamp_dome,lamp_cage,door_frame,door_leaf,hatch_frame,switch_lever,panel_button,fuse_box,fan,statue,elevator,pod,submarine,dressing_small,pickups,corpses,creatures,station,world_weapons]
+ALL = [bed,bunk,locker,lambda:locker(True),shelf,desk,chair,stool,mess_table,crate,crate_small,crate_metal,barrel,barrel_red,cylinder_gas,lab_tank,lambda:lab_tank(True),op_table,op_lamp,console,monitor_wall,generator,boiler,pump,valve,pipes,pipe_v,sink,toilet,stove,counter,column,rib,railing,lamp_wall,lamp_tube,lamp_dome,lamp_cage,door_frame,door_leaf,hatch_frame,switch_lever,panel_button,fuse_box,fan,statue,elevator,pod,submarine,dressing_small,pickups,corpses,creatures,station,world_weapons]

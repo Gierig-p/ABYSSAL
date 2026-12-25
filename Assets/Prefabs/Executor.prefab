@@ -204,8 +204,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 146079671149422297}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: -0.5150381, z: 0, w: 0.8571673}
-  m_LocalPosition: {x: 0.024, y: 0.034, z: 0.075}
+  m_LocalRotation: {x: 0, y: 0.32556814, z: 0, w: 0.9455186}
+  m_LocalPosition: {x: -0.024, y: 0.034, z: 0.07}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -4393,6 +4393,7 @@ MonoBehaviour:
   weapon: {fileID: 8185902670008206047}
   weaponLever: {fileID: 2249059119610124244}
   foreGrip: {fileID: 6953195448299626281}
+  sac: {fileID: 0}
 --- !u!114 &5229681328269281680
 MonoBehaviour:
   m_ObjectHideFlags: 0

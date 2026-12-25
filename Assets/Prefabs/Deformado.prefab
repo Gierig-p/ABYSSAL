@@ -2926,6 +2926,7 @@ MonoBehaviour:
   weapon: {fileID: 1575312909675827278}
   weaponLever: {fileID: 0}
   foreGrip: {fileID: 0}
+  sac: {fileID: 0}
 --- !u!114 &2145893380122175150
 MonoBehaviour:
   m_ObjectHideFlags: 0

@@ -8,7 +8,7 @@ namespace Abyssal
         public enum Style { Brawler, Pistol, Shotgun }
         public Style style;
         public Transform spine, head, upperArmL, foreArmL, handL, upperArmR, foreArmR, handR, thighL, shinL, thighR, shinR, footL, footR, jaw;
-        public Transform weapon, weaponLever, foreGrip;
+        public Transform weapon, weaponLever, foreGrip, sac;
         float legLength, crouchK, aimK, legYaw;
 
         protected override void Awake()
@@ -59,6 +59,13 @@ namespace Abyssal
             Rot(head, -hunch * 0.85f - run * 9f + aimPitch * 0.5f, twitch * 0.7f, twitch * 0.5f);
             if (jaw != null) Rot(jaw, 6f + breathe * 3f + (AttackK < 1f ? 24f : 0f) + (enemy.Stunned ? 20f : 0f));
 
+            if (sac != null)
+            {
+                // Bolsa explosiva: pulsa sempre e incha antes de estourar.
+                float k = enemy.Swell, pulse = Mathf.Sin(age * (3.2f + k * 40f)) * (0.025f + k * 0.05f);
+                sac.localScale = Vector3.one * (1f + pulse + k * 0.55f);
+                if (k > 0f) { Rot(spine, -26f * k); Rot(head, -30f * k); Rot(upperArmL, -20f * k, 0f, -62f * k); Rot(upperArmR, -20f * k, 0f, 62f * k); return; }
+            }
             if (enemy.Stunned) { ArmsLimp(); return; }
             switch (style)
             {

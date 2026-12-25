@@ -1168,5 +1168,86 @@
 "max": 30,
 "n": 1,
 "loop": false
+},
+{
+"key": "bloater_hurt",
+"volume": 0.9,
+"pitch": 0.09,
+"min": 2,
+"max": 32,
+"n": 3,
+"loop": false
+},
+{
+"key": "bloater_death",
+"volume": 1,
+"pitch": 0.07,
+"min": 2,
+"max": 32,
+"n": 2,
+"loop": false
+},
+{
+"key": "bloater_alert",
+"volume": 1,
+"pitch": 0.06,
+"min": 3,
+"max": 42,
+"n": 2,
+"loop": false
+},
+{
+"key": "bloater_idle",
+"volume": 0.6,
+"pitch": 0.12,
+"min": 2,
+"max": 24,
+"n": 3,
+"loop": false
+},
+{
+"key": "bloater_chase",
+"volume": 0.8,
+"pitch": 0.1,
+"min": 2,
+"max": 32,
+"n": 3,
+"loop": false
+},
+{
+"key": "bloater_attack",
+"volume": 1,
+"pitch": 0.08,
+"min": 2,
+"max": 32,
+"n": 2,
+"loop": false
+},
+{
+"key": "bloater_swell",
+"volume": 1,
+"pitch": 0.03,
+"min": 4,
+"max": 36,
+"n": 1,
+"loop": false
+},
+{
+"key": "explosion_wet",
+"volume": 1,
+"pitch": 0.06,
+"min": 5,
+"max": 70,
+"n": 2,
+"loop": false
+},
+{
+"key": "explosion",
+"volume": 1,
+"pitch": 0.05,
+"min": 6,
+"max": 95,
+"n": 2,
+"loop": false
 }
 ]

@@ -30,6 +30,7 @@ namespace Abyssal.EditorTools
             k.P("console", 6.9f, 21.8f, 180f, 2.5f); k.P("monitor_wall", 2.6f, 22.7f, 180f, 2.5f); k.P("pump", -6f, 21.2f, 180f, 0f); k.P("generator", 11.8f, 12f, 90f, 0f, .82f); k.P("boiler", 13.8f, 17.4f, 200f, 0f, .92f); k.P("pump", 9.2f, 18.2f, 180f); k.P("toolbox", 9.3f, 6f, 30f); k.P("fuse_box", 0f, 0f, 0f, 1.4f, .001f, false);
             k.W(hall, Side.S, "fuse_box", 2.6f, 1.15f); k.W(hall, Side.S, "extinguisher", -2.4f, .7f, .12f); k.W(hall, Side.E, "valve", 3.4f, 1.4f, .12f); k.W(hall, Side.E, "pipe_v", 9.6f, 0f, .16f); k.W(hall, Side.W, "pipe_v", 4.9f, 0f, .16f); k.W(hall, Side.N, "vent_cover", -3f, 4.1f);
             k.Loose("crate_small", -2.6f, 9.6f, .05f, 8f, 25f); k.Loose("bucket", 2.2f, 9.8f, .05f, 2f); k.Loose("can", 3.2f, 7.4f, 1.5f, .4f); k.Loose("bottle", 3.8f, 6.8f, 1.5f, .5f); k.Loose("chair", -9.8f, 11.2f, .05f, 5f, 130f); k.Loose("stool", -14.5f, 6.4f, .05f, 3f);
+            k.Bomb(-7.2f, 5f); k.Bomb(-1.6f, 17f); k.Bomb(2.6f, 11.4f); k.Bomb(-10.6f, 12.4f);
             k.Breakable("crate", 6.6f, 9.4f, 10f, 0f, k.Item(ItemKind.RevolverAmmo, 6.6f, 9.4f).gameObject);
 
             k.P("statue", -12.9f, 11f, 90f, 0f, .72f); k.P("desk", -10f, 15.9f, 180f); k.P("shelf", -9f, 11.2f, 270f); k.P("lab_tank", -15.6f, 15.9f, 150f, 0f, .95f); k.P("lab_tank_broken", -10.2f, 6.2f, 0f, 0f, .95f); k.P("mess_table", 0f, 27.5f, 90f); k.P("corpse_sit", -2.4f, 28.6f, 110f); k.P("op_table", 3.7f, 28.4f); k.P("iv_stand", 4.5f, 27.2f);

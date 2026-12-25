@@ -126,4 +126,21 @@ def dog():
     st = m.part("Stump_Head","Neck",(0,0.115,0.15)); st.ball((0,0,0),(0.055,0.06,0.035),FL,7,4); st.cyl((0,0,0),(0,0.01,0.07),0.02,0.014,BN,5); [st.cyl((0.04*math.sin(a),0.045*math.cos(a),0.0),(0.06*math.sin(a),0.065*math.cos(a),0.04),0.012,0.003,FL,4) for a in (0.4,1.9,3.3,4.9)]
     for p in ("Hips","Chest","Neck"): m.by[p].jitter(0.006,9)
     return m
-ALL = [mutant, gunner, brute, dog]
+def bloater():
+    # corpo magro que carrega uma bolsa luminosa prestes a estourar
+    m, _ = humanoid("bloater",W=1.0,D=1.0,L=0.95,limb=0.82,skin_arm=True,chest_tile=C1,waist_tile=C1,arm_tile=SK,leg_tile=C3,neck=0.07,
+        chest=[((0,0.0,0),0.125,0.1),((0,0.12,-0.005),0.15,0.12),((0,0.27,-0.01),0.18,0.125),((0,0.39,0),0.19,0.115),((0,0.455,-0.004),0.12,0.085)])
+    h, s = m.by["Head"], m.by["Spine"]; r = random.Random(17)
+    headloft(h,[((0,-0.06,0.03),0.06,0.065),((0,-0.02,0.05),0.098,0.1),((0,0.05,0.03),0.1,0.105),((0,0.13,0.0),0.088,0.1),((0,0.19,-0.02),0.07,0.08),((0,0.225,-0.025),0.035,0.04)])
+    for i in range(5): x = -0.04+i*0.02; h.cyl((x,-0.015,0.135),(x*1.1,0.03,0.155),0.007,0.001,BN,4)
+    c = m.part("Sac","Spine",(0,0.13,0.1)); c.ball((0,0,0.05),(0.235,0.25,0.205),C2,12,8)
+    for i in range(11):
+        a = r.uniform(-1.5,1.5); e = r.uniform(-0.9,1.0); k = r.uniform(0.032,0.062); c.ball((0.225*math.sin(a)*math.cos(e),0.24*math.sin(e),0.05+0.195*math.cos(a)*math.cos(e)),k,X1,7,5)
+    for i,(x,y,z,k) in enumerate(((-0.13,0.36,-0.1,0.085),(0.12,0.3,-0.12,0.1),(0.02,0.42,-0.1,0.07),(-0.05,0.2,-0.13,0.08),(0.2,0.42,0.02,0.06),(-0.215,0.41,0.03,0.055))): s.ball((x,y,z),k,X1,8,5); s.ball((x*1.15,y-0.05,z*1.12),k*0.55,C2,7,4)
+    for sd in (-1,1): m.by["Thigh"+("L" if sd<0 else "R")].ball((sd*0.05,-0.16,0.04),0.045,X1,7,4); h.ball((sd*0.075,0.03,0.055),0.034,X1,7,4)
+    h2 = m.by["Hips"]
+    for i in range(7): a = i/7*6.283; h2.box((0.145*math.sin(a),-0.1,0.108*math.cos(a)),(0.085,0.12+0.05*(i%3),0.008),C3,r=(0,math.degrees(a),0))
+    hand(m.by["HandL"],-1,SK,False,0.05,1.1); hand(m.by["HandR"],1,SK,False,0.05,1.1)
+    for p in ("Spine","Head","UpperArmL","UpperArmR","ForeArmL","ForeArmR"): m.by[p].jitter(0.007,8)
+    return m
+ALL = [mutant, gunner, brute, dog, bloater]

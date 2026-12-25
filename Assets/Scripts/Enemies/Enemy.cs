@@ -26,6 +26,8 @@ namespace Abyssal
         public bool Frozen => Time.time < frozenUntil;
         public bool Stunned => Time.time < stunnedUntil;
         public bool Incapacitated => Frozen || Stunned || move.Airborne;
+        /// <summary>Inchaço do Inchado antes de explodir (0 a 1).</summary>
+        public float Swell { get; set; }
         public WaterVolume CurrentWater { get; set; }
         public Vector3 Center => chest.position;
         public Vector3 HeadPosition => head.position + Vector3.up * 0.08f;
@@ -51,6 +53,7 @@ namespace Abyssal
                 mpbDirty = flash > 0f;
                 ApplyVisual();
             }
+            if (Swell > 0f && Alive) { float beat = Mathf.Sin(Swell * Swell * 34f); flash = Mathf.Max(flash, beat > 0f ? Swell * (GameSettings.I.flashes ? 0.8f : 0.3f) : 0f); mpbDirty = true; }
             if (!Alive) return;
             if (elecT > 0f && Random.value < Time.deltaTime * 14f)
             {
@@ -159,8 +162,13 @@ namespace Abyssal
             brain.OnDeath();
             move.Shutdown();
             bool shell = info.type == DamageType.Shell;
-            bool close = shell && burst >= 60f;
-            if (frozen)
+            bool blast = info.type == DamageType.Explosion, close = blast || (shell && burst >= 60f);
+            if (data.kind == EnemyKind.Inchado && !frozen && info.type != DamageType.Frost)
+            {
+                animator.enabled = false;
+                StartCoroutine(BurstApart(blast ? Random.Range(0.08f, 0.2f) : 0f, info.fromPlayer));
+            }
+            else if (frozen || data.kind == EnemyKind.Inchado)
             {
                 frozenUntil = 0f;
                 Shatter(info.direction);
@@ -169,6 +177,7 @@ namespace Abyssal
             {
                 animator.enabled = false;
                 ragdoll.Activate(info, box, headshot, close);
+                if (blast) ragdoll.Dismember(info.direction, info.amount / data.health);
                 Voice("death", 0f, true);
                 if (shell) AudioManager.Play("gore_burst", info.point, close ? 0.9f : 0.4f);
             }
@@ -179,6 +188,21 @@ namespace Abyssal
             }
             DropLoot();
             GameEvents.RaiseKill(this, info, headshot);
+        }
+
+        /// <summary>O Inchado chega ao fim do pavio e explode sozinho.</summary>
+        public void Burst()
+        {
+            if (!Alive || Frozen) return;
+            Die(new DamageInfo { amount = Health, type = DamageType.Environment, point = Center, direction = Vector3.up, normal = Vector3.up }, null, false, false);
+        }
+
+        System.Collections.IEnumerator BurstApart(float delay, bool fromPlayer)
+        {
+            if (delay > 0f) yield return new WaitForSeconds(delay);
+            Vector3 c = Center;
+            ragdoll.Burst();
+            Explosion.Detonate(c, data.leapRange, data.leapDamage, data.attackDamage, fromPlayer, true);
         }
 
         void Shatter(Vector3 dir)
@@ -206,7 +230,7 @@ namespace Abyssal
         {
             if (!force && Time.time - lastVoice < cooldown) return;
             lastVoice = Time.time;
-            string prefix = data.kind == EnemyKind.Cao ? "dog_" : data.kind == EnemyKind.Executor ? "brute_" : data.kind == EnemyKind.Atirador ? "gunner_" : "mutant_";
+            string prefix = data.kind == EnemyKind.Inchado ? "bloater_" : data.kind == EnemyKind.Cao ? "dog_" : data.kind == EnemyKind.Executor ? "brute_" : data.kind == EnemyKind.Atirador ? "gunner_" : "mutant_";
             AudioManager.Play(prefix + kind, HeadPosition, 1f, 1f, force ? null : head);
         }
 
