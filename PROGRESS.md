@@ -48,6 +48,7 @@ Medidos em 25/12/2026, i5-14600KF, RX 6600, Windows 11. As partidas são de um *
 **Durante o ajuste** outras partidas aceleradas tiveram de 1 a 5 mortes. As que falharam foram interrompidas por um limite de tempo do próprio teste, já corrigido.
 
 ## Como continuar
+- O projeto está em https://github.com/Gierig-p/ABYSSAL. A pasta `Jogo/` guarda o executável publicado; `ArtSource/unity.sh Publish` a refaz. `Builds/` é local e fica fora do git.
 - `ArtSource/unity.sh Everything` refaz prefabs, cenas e executável (cerca de 20 s com cache).
 - `ArtSource/play.sh <modo> <pasta> [opções]` roda um teste. Capturas em `TestOutput/` (fora do git).
 - Leia `GAME_DESIGN.md` para as decisões e `TODO.md` para o que falta.

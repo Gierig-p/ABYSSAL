@@ -15,3 +15,4 @@ TestOutput/
 .idea/
 __pycache__/
 Backup/
+*_DoNotShip/

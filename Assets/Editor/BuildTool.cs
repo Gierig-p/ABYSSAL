@@ -30,6 +30,9 @@ namespace Abyssal.EditorTools
 
         [MenuItem("Abyssal/9. Gerar executável Windows x64")]
         public static void Player() => Guard(() => Make("Builds/Windows/ABYSSAL.exe", BuildOptions.None));
+        /// <summary>Gera o jogo na pasta Jogo, que acompanha o repositório para quem só quer jogar.</summary>
+        [MenuItem("Abyssal/10. Atualizar o jogo pronto (pasta Jogo)")]
+        public static void Publish() => Guard(() => Make("Jogo/ABYSSAL.exe", BuildOptions.None));
         public static void Make(string path, BuildOptions opt)
         {
             var l = new System.Collections.Generic.List<EditorBuildSettingsScene>(); foreach (var s in Scenes) { string p = "Assets/Scenes/" + s + ".unity"; if (File.Exists(p)) l.Add(new EditorBuildSettingsScene(p, true)); else Debug.LogWarning("Cena ausente: " + s); }
