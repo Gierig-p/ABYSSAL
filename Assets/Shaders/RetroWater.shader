@@ -45,7 +45,7 @@ Shader "Abyssal/RetroWater"
                 float fres = pow(1.0 - saturate(dot(s.normal, s.view)), 3.0);
                 float3 amb = SampleSH(float3(0, 1, 0));
                 float crest = smoothstep(1.16, 1.3, w);
-                float3 col = _BaseColor.rgb * (d + amb) * 1.6 + sp + (d * 0.10 + amb * 0.9) * fres + crest * (d + amb) * 0.12;
+                float3 col = _BaseColor.rgb * (d + amb) * 1.6 + sp + (d * 0.10 + amb * 0.4) * fres * float3(0.35, 0.85, 0.95) + crest * (d + amb) * 0.12 * float3(0.6, 1.0, 1.0);
                 float a = saturate(_BaseColor.a + fres * 0.25 + dot(sp, 0.33));
                 if (_Electrify > 0.001)
                 {

@@ -179,11 +179,11 @@ namespace Abyssal
             var list = GameInput.Rebindable;
             for (int i = 0; i < list.Count; i++)
             {
-                var (label, action, index) = list[i]; int col = i / 9, row = i % 9;
-                var pos = new Vector2(44f + col * 780f, -36f - row * 58f);
-                UiKit.Label(UiKit.At("L" + i, box, TL, pos, new Vector2(380f, 50f)), label, 30, UiKit.Paper);
+                var (label, action, index) = list[i]; int col = i / 10, row = i % 10;
+                var pos = new Vector2(44f + col * 780f, -32f - row * 53f);
+                UiKit.Label(UiKit.At("L" + i, box, TL, pos, new Vector2(380f, 47f)), label, 30, UiKit.Paper);
                 Text t = null;
-                var b = UiKit.Btn(box, GameInput.KeyName(action, index), TL, pos + new Vector2(390f, 0f), new Vector2(330f, 50f), () => Rebind(action, index, t), 28);
+                var b = UiKit.Btn(box, GameInput.KeyName(action, index), TL, pos + new Vector2(390f, 0f), new Vector2(330f, 47f), () => Rebind(action, index, t), 28);
                 t = b.GetComponentInChildren<Text>();
             }
             UiKit.Btn(box, "RESTAURAR PADRÃO", Bot, new Vector2(0f, 24f), new Vector2(420f, 56f), () => { GameInput.ResetBindings(); Settings(onBack, 4); }, 30);

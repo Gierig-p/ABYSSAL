@@ -165,7 +165,7 @@ namespace Abyssal
             foreach (var o in lm.objectives)
             {
                 if (lm.HasFlag(o.flag)) continue;
-                if (Provider(o.flag, out var pos, out var it, out var tr)) { SetGoal(pos, it, tr); hasGoal = PathTo(goal, out _, true); Status = "objetivo " + o.flag; }
+                if (Provider(o.flag, out var pos, out var it, out var tr)) { if (it == null && !NavMesh.SamplePosition(pos, out _, 2.6f, NavMesh.AllAreas) && NavMesh.SamplePosition(pos, out var wide, 16f, NavMesh.AllAreas)) pos = wide.position; SetGoal(pos, it, tr); hasGoal = PathTo(goal, out _, true); Status = "objetivo " + o.flag; }
                 else Status = "objetivo sem origem: " + o.flag;
                 break;
             }

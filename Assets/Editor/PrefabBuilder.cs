@@ -57,7 +57,7 @@ namespace Abyssal.EditorTools
             });
             ga.shock = Data<AbilityData>("Descarga Abissal", d => { d.kind = AbilityKind.Shock; d.displayName = "DESCARGA ABISSAL"; d.color = C(.25f, .8f, 1f); d.secondaryColor = C(.8f, .97f, 1f); d.manaCost = 15f; d.damage = 25f; d.duration = 2f; d.range = 18f; d.radius = 5f; d.cooldown = .8f; d.maxTargets = 3; });
             ga.levitate = Data<AbilityData>("Mare Gravitacional", d => { d.kind = AbilityKind.Levitate; d.displayName = "MARÉ GRAVITACIONAL"; d.color = C(.66f, .28f, 1f); d.secondaryColor = C(1f, .8f, .35f); d.manaCost = 30f; d.damage = 0f; d.duration = 3f; d.range = 9f; d.radius = 5f; d.cooldown = 3f; d.maxTargets = 8; d.levitateHeight = 1.8f; d.fallDamage = 20f; d.castDelay = .12f; });
-            ga.freeze = Data<AbilityData>("Sopro Congelante", d => { d.kind = AbilityKind.Freeze; d.displayName = "SOPRO CONGELANTE"; d.color = C(.6f, .9f, 1f); d.secondaryColor = Color.white; d.manaCost = 25f; d.damage = 10f; d.duration = 4f; d.range = 12f; d.radius = 2.5f; d.cooldown = 2f; d.maxTargets = 3; d.castDelay = .1f; });
+            ga.freeze = Data<AbilityData>("Zero Abissal", d => { d.kind = AbilityKind.Freeze; d.displayName = "ZERO ABISSAL"; d.color = C(.6f, .9f, 1f); d.secondaryColor = Color.white; d.manaCost = 25f; d.damage = 10f; d.duration = 4f; d.range = 12f; d.radius = 2.5f; d.cooldown = 2f; d.maxTargets = 3; d.castDelay = .1f; });
             ga.enemies = new[]
             {
                 Data<EnemyData>("Deformado", d => { d.kind = EnemyKind.Deformado; d.displayName = "Deformado"; d.painThreshold = 20f; d.mass = 60f; }),
@@ -73,7 +73,7 @@ namespace Abyssal.EditorTools
                 Data<ItemData>("Cartuchos", d => { d.kind = ItemKind.ShotgunAmmo; d.displayName = "Cartuchos de escopeta"; d.amount = 6; d.maxCarried = 36; d.glow = C(1f, .35f, .2f); }),
                 Data<ItemData>("Item Escopeta", d => { d.kind = ItemKind.ShotgunPickup; d.displayName = "Escopeta de alavanca"; d.maxCarried = 1; d.glow = C(1f, .8f, .45f); }),
                 Data<ItemData>("Soro Gravitacional", d => { d.kind = ItemKind.LevitatePower; d.displayName = "Maré Gravitacional"; d.maxCarried = 1; d.glow = C(.7f, .3f, 1f); }),
-                Data<ItemData>("Soro Congelante", d => { d.kind = ItemKind.FreezePower; d.displayName = "Sopro Congelante"; d.maxCarried = 1; d.glow = C(.6f, .92f, 1f); }),
+                Data<ItemData>("Soro Congelante", d => { d.kind = ItemKind.FreezePower; d.displayName = "Zero Abissal"; d.maxCarried = 1; d.glow = C(.6f, .92f, 1f); }),
             };
         }
 

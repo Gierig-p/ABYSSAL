@@ -73,9 +73,14 @@ namespace Abyssal
                     foreach (var c in FindObjectsByType<Checkpoint>(FindObjectsSortMode.None)) if (c.id == save.checkpoint) { pos = c.spawn.position; yaw = c.spawn.eulerAngles.y; }
                 }
                 yield return null; // componentes do jogador terminam o próprio Start
+                if (resume)
+                {
+                    // Voltar da morte sem nenhum recurso criaria um ciclo sem saída.
+                    save.inventory.medkits = Mathf.Max(save.inventory.medkits, 1); save.inventory.potions = Mathf.Max(save.inventory.potions, 1); save.inventory.revolverReserve = Mathf.Max(save.inventory.revolverReserve, 12);
+                }
                 player.inventory.Restore(save.inventory);
                 // Evita ficar preso num checkpoint alcançado quase sem vida.
-                if (resume) player.vitals.Restore(Mathf.Max(player.vitals.Health, 60f), Mathf.Max(player.vitals.Mana, 50f));
+                if (resume) player.vitals.Restore(Mathf.Max(player.vitals.Health, 75f), Mathf.Max(player.vitals.Mana, 60f));
             }
             else
             {
@@ -83,6 +88,7 @@ namespace Abyssal
                 if (fullArsenal) player.inventory.Restore(new InventoryState { medkits = 3, potions = 3, revolverMag = 6, revolverReserve = 72, shotgunMag = 6, shotgunReserve = 36, hasShotgun = true, hasLevitate = true, hasFreeze = true });
             }
             player.Teleport(pos, yaw);
+            player.cam.GetComponentInChildren<Camera>().backgroundColor = RenderSettings.fogColor;
             Ready = true;
             RefreshObjective(true);
             if (levelTitle != "" && lastCheckpoint == "") GameEvents.RaiseArea(levelTitle);

@@ -244,6 +244,7 @@ namespace Abyssal
             for (int i = 0; i < notes.Count; i++) { noteT[i] += dt; float a = Mathf.Clamp01(3f - noteT[i]); notes[i].color = new Color(UiKit.Paper.r, UiKit.Paper.g, UiKit.Paper.b, a * (i == 0 ? 1f : 0.7f)); }
             objT += dt; objective.color = new Color(UiKit.Paper.r, UiKit.Paper.g, UiKit.Paper.b, objT < 7f ? 1f : Mathf.Lerp(1f, 0.42f, (objT - 7f) / 1.5f));
             areaT += dt; float aa = Mathf.Clamp01(areaT / 0.6f) * Mathf.Clamp01(3.8f - areaT); area.color = new Color(UiKit.Brass.r, UiKit.Brass.g, UiKit.Brass.b, aa);
+            area.enabled = !TimeController.Paused;
         }
     }
 }

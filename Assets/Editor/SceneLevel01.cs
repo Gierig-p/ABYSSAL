@@ -13,7 +13,7 @@ namespace Abyssal.EditorTools
         [MenuItem("Abyssal/5. Montar Fase 1")]
         public static void Build()
         {
-            var k = new LevelKit("Level01", new Color(.04f, .1f, .12f), .023f, new Color(.29f, .35f, .365f));
+            var k = new LevelKit("Level01", new Color(.04f, .1f, .12f), .023f, new Color(.33f, .39f, .405f));
             var tile = new Style { wall = "wall_tile", low = "wall_tile", floor = "floor_check", split = 1.4f, trim = "metal_trim" }; var deco = new Style { wall = "wall_deco", floor = "floor_check", trim = "brass", pipes = false };
             var panel = new Style(); var service = new Style { wall = "wall_rust", low = "wall_concrete", floor = "floor_concrete" }; var plain = new Style { wall = "wall_concrete", low = "wall_rust", floor = "floor_concrete", pipes = false };
             var home = new Style { wall = "wall_panel", low = "wood", floor = "floor_check", trim = "brass", pipes = false, split = 1f };

@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Soro Congelante
   m_EditorClassIdentifier: Abyssal::Abyssal.ItemData
   kind: 6
-  displayName: Sopro Congelante
+  displayName: Zero Abissal
   restore: 0
   amount: 1
   maxCarried: 1
