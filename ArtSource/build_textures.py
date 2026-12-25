@@ -117,7 +117,7 @@ def environment():
         t.panel(x0,0,x0+64,88,1.5,0.4); t.panel(x0,88,x0+64,128,1.5,0.4)
         for y in (5,80,93,120): t.rivet(x0+5,y); t.rivet(x0+56,y)
         for y in (30,55): t.rivet(x0+5,y); t.rivet(x0+56,y)
-    t.stain('#4a2410',5,4,0.62,0.1,0.85,True).stain('#8a4a1c',9,8,0.7,0.06,0.6).grime(4); save("wall_panel", t.speck(3))
+    t.stain('#33261c',5,4,0.64,0.16,0.55,True).stain('#6a3f20',9,8,0.76,0.08,0.45).grime(4); save("wall_panel", t.speck(3))
     # parede art déco: friso dourado e caneluras
     t = T2(ramp(F(4,11)*0.6+0.2,CREAM),1); 
     for x in range(0,128,8): t.shade(x,40,x+1,128,1.3); t.shade(x+5,40,x+8,128,0.62)
@@ -133,7 +133,7 @@ def environment():
     for y in range(0,128,16):
         for x in range(0,128,16): t.panel(x,y,x+16,y+16,1.16,0.5); k = 0.8+0.35*np.random.RandomState(x*7+y).rand(); t.shade(x,y,x+15,y+15,k)
     t.stain('#2a3420',44,3,0.56,0.14,0.8,True).stain('#4a0c0e',46,5,0.72,0.06,0.8); save("wall_tile", t.speck(6))
-    t = T2(ramp(F((4,8),51)*0.75+F(20,52,2)*0.25,RUST),1); t.panel(0,0,128,64,1.3,0.5); t.panel(0,64,128,128,1.3,0.5); [t.rivet(x,y) for x in range(4,128,20) for y in (4,57,69,121)]; t.stain('#2a3b3b',55,5,0.62,0.1,0.7); save("wall_rust", t.speck(7,0.2))
+    t = T2(ramp(F((4,8),51)*0.75+F(20,52,2)*0.25,RUST),1); t.panel(0,0,128,64,1.3,0.5); t.panel(0,64,128,128,1.3,0.5); [t.rivet(x,y) for x in range(4,128,20) for y in (4,57,69,121)]; t.stain('#2f3533',55,5,0.66,0.18,0.45); save("wall_rust", t.speck(7,0.2))
     # pisos
     t = T2(ramp(F(5,61)*0.6+0.12,STEEL),1)
     for y in range(0,128,16):

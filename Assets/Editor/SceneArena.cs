@@ -9,7 +9,7 @@ namespace Abyssal.EditorTools
         [MenuItem("Abyssal/4. Montar arena de testes")]
         public static void Build()
         {
-            var k = new LevelKit("TestArena", new Color(.045f, .105f, .125f), .021f, new Color(.23f, .285f, .3f));
+            var k = new LevelKit("TestArena", new Color(.045f, .105f, .125f), .021f, new Color(.29f, .35f, .365f));
             var hallS = new Style { wall = "wall_panel", low = "wall_rust", floor = "floor_plate", wet = true };
             var deco = new Style { wall = "wall_deco", floor = "floor_check", ceil = "ceiling", trim = "brass", pipes = false };
             var hall = k.R("Convés", -8f, 0f, 8f, 23f, hallS, 0f, 5.2f);

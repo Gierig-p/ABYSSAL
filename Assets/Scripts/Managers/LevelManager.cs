@@ -74,6 +74,8 @@ namespace Abyssal
                 }
                 yield return null; // componentes do jogador terminam o próprio Start
                 player.inventory.Restore(save.inventory);
+                // Evita ficar preso num checkpoint alcançado quase sem vida.
+                if (resume) player.vitals.Restore(Mathf.Max(player.vitals.Health, 60f), Mathf.Max(player.vitals.Mana, 50f));
             }
             else
             {

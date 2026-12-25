@@ -106,12 +106,14 @@ namespace Abyssal
             var a = rig.weapons.Active;
             if (a != null && !a.Reloading && a.Mag <= a.data.magazine / 2 && a.Reserve > 0) GameInput.Bot.Press(GameInput.Reload);
             if (Time.time > pathAt) { pathAt = Time.time + 0.35f; ChooseGoal(); }
+            if (goalItem != null && goalT == null) { goalItem = null; hasGoal = false; pathAt = 0f; }
             if (!hasGoal) { Status = "sem destino"; return; }
             Vector3 me = rig.transform.position;
             float dist = MathUtil.Flat(goal - me).magnitude;
             if (goalItem != null && dist < 2.1f)
             {
-                Aim(goalT.position, Vector2.zero);
+                var gc = goalT.GetComponentInChildren<Collider>();
+                Aim(gc != null ? gc.bounds.center : goalT.position, Vector2.zero);
                 if (rig.interaction.Target != null && Time.time > pickAt) { pickAt = Time.time + 0.4f; GameInput.Bot.Press(GameInput.Interact); }
                 if (dist > 1.1f) GameInput.Bot.move = Local(goal - me) * 0.5f;
                 Watch(false); return;

@@ -42,7 +42,7 @@ namespace Abyssal.EditorTools
         readonly System.Random rng = new System.Random(11);
         float Rnd(float a, float b) => a + (float)rng.NextDouble() * (b - a);
 
-        public LevelKit(string sceneName, Color fog, float density, Color ambient)
+        public LevelKit(string sceneName, Color fog, float density, Color ambient, bool level = true)
         {
             scene = sceneName; EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             root = new GameObject("Fase").transform; Transform G(string n) { var t = new GameObject(n).transform; t.SetParent(root); return t; }
@@ -50,7 +50,7 @@ namespace Abyssal.EditorTools
             RenderSettings.skybox = null; RenderSettings.ambientMode = AmbientMode.Trilight; RenderSettings.ambientSkyColor = ambient * 1.2f; RenderSettings.ambientEquatorColor = ambient; RenderSettings.ambientGroundColor = ambient * .7f;
             RenderSettings.fog = true; RenderSettings.fogMode = FogMode.ExponentialSquared; RenderSettings.fogColor = fog; RenderSettings.fogDensity = density; RenderSettings.reflectionIntensity = 0f; RenderSettings.defaultReflectionMode = DefaultReflectionMode.Custom;
             var v = new GameObject("Volume").AddComponent<Volume>(); v.transform.SetParent(root); v.isGlobal = true; v.sharedProfile = AssetDatabase.LoadAssetAtPath<VolumeProfile>("Assets/Settings/AbyssalVolume.asset");
-            Lm = new GameObject("Fase - Gerenciador").AddComponent<LevelManager>(); Lm.transform.SetParent(root);
+            if (level) Lm = new GameObject("Fase - Gerenciador").AddComponent<LevelManager>(); if (level) Lm.transform.SetParent(root);
         }
 
         // ================================================================ malhas
@@ -349,7 +349,7 @@ namespace Abyssal.EditorTools
             var f = g.AddComponent<FlickerLight>(); f.mode = mode; f.target = l; f.color = color; f.intensity = 26f * power * Mathf.Pow(top / 3.4f, 1.35f); f.speed = Rnd(.8f, 1.2f); f.bulb = Bulb(g, color);
             if (beam) { var cg = new GameObject("Facho"); cg.transform.SetParent(g.transform, false); cg.transform.localPosition = lg.transform.localPosition; float H = Mathf.Min(top - drop - .1f, 3.4f); cg.transform.localScale = new Vector3(H * .9f, H, H * .9f); cg.AddComponent<MeshFilter>().sharedMesh = Cone(); var cr = cg.AddComponent<MeshRenderer>(); cr.sharedMaterial = Resources.Load<GameAssets>("GameAssets").lightCone; cr.shadowCastingMode = ShadowCastingMode.Off; f.cone = cr; }
             // Luz refletida pelo chão: evita paredes totalmente negras com custo mínimo.
-            var bl = new GameObject("Rebatida").AddComponent<Light>(); bl.transform.SetParent(g.transform, false); bl.transform.localPosition = Vector3.down * (top * .62f); bl.type = LightType.Point; bl.range = 9f; bl.color = color; bl.intensity = mode == FlickerLight.Mode.Steady ? 3.4f * power : 1.4f * power; bl.shadows = LightShadows.None; return f;
+            var bl = new GameObject("Rebatida").AddComponent<Light>(); bl.transform.SetParent(g.transform, false); bl.transform.localPosition = Vector3.down * (top * .62f); bl.type = LightType.Point; bl.range = Mathf.Max(9f, top * 2.4f); bl.color = color; bl.intensity = (mode == FlickerLight.Mode.Steady ? 3.4f : 1.6f) * power * Mathf.Pow(Mathf.Max(1f, top / 3.4f), 1.7f); bl.shadows = LightShadows.None; return f;
         }
         static Renderer Bulb(GameObject g, Color c)
         {
@@ -486,7 +486,7 @@ namespace Abyssal.EditorTools
             string sp = "Assets/Scenes/" + scene + ".unity"; EditorSceneManager.SaveScene(EditorSceneManager.GetActiveScene(), sp);
             if (occlusion) { StaticOcclusionCulling.smallestOccluder = 2.5f; StaticOcclusionCulling.smallestHole = .3f; StaticOcclusionCulling.backfaceThreshold = 100f; if (!StaticOcclusionCulling.Compute()) problems.Add("oclusão falhou"); EditorSceneManager.SaveScene(EditorSceneManager.GetActiveScene(), sp); }
             AssetDatabase.SaveAssets(); int en = Object.FindObjectsByType<Enemy>(FindObjectsInactive.Include, FindObjectsSortMode.None).Length;
-            Debug.Log("[KIT] " + scene + ": salas " + rooms.Count + ", inimigos " + en + ", luzes " + Object.FindObjectsByType<Light>(FindObjectsSortMode.None).Length + ", renderizadores " + Object.FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None).Length + ", oclusão " + StaticOcclusionCulling.umbraDataSize / 1024 + " KB, problemas " + problems.Count);
+            Debug.Log("[KIT] " + scene + ": salas " + rooms.Count + ", inimigos " + en + ", luzes " + Object.FindObjectsByType<Light>(FindObjectsSortMode.None).Length + ", renderizadores " + Object.FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None).Length + ", oclusão " + (File.Exists("Assets/Scenes/" + scene + "/OcclusionCullingData.asset") ? new FileInfo("Assets/Scenes/" + scene + "/OcclusionCullingData.asset").Length / 1024 : 0) + " KB, problemas " + problems.Count);
             foreach (var p in problems) Debug.Log("[KIT] ! " + p); return problems;
         }
         void Covers()
@@ -495,6 +495,21 @@ namespace Abyssal.EditorTools
             foreach (var c in covers) { if (!NavMesh.SamplePosition(c.p, out var h, .45f, NavMesh.AllAreas) || Mathf.Abs(h.position.y - c.p.y) > .4f) continue; var g = new GameObject("Cobertura"); g.transform.SetParent(par); g.transform.position = h.position; g.AddComponent<CoverPoint>().low = c.low; n++; }
             Debug.Log("[KIT] coberturas " + n);
         }
+        NavMeshDataInstance crouch; bool crouchReady; int crouchType;
+        /// <summary>Segredos ficam atrás de grades, tábuas e dutos: testa com o jogador agachado e os obstáculos quebrados.</summary>
+        void Secrets(Vector3 start, SecretArea z)
+        {
+            if (!crouchReady)
+            {
+                crouchReady = true; var set = NavMesh.CreateSettings(); set.agentRadius = .33f; set.agentHeight = 1.1f; set.agentClimb = .35f; set.agentSlope = 45f; set.overrideVoxelSize = true; set.voxelSize = .1f; crouchType = set.agentTypeID;
+                var src = new List<NavMeshBuildSource>(); var marks = new List<NavMeshBuildMarkup>(); foreach (var d in Object.FindObjectsByType<Destructible>(FindObjectsSortMode.None)) marks.Add(new NavMeshBuildMarkup { root = d.transform, ignoreFromBuild = true }); foreach (var d in Object.FindObjectsByType<Door>(FindObjectsSortMode.None)) { marks.Add(new NavMeshBuildMarkup { root = d.leafA, ignoreFromBuild = true }); marks.Add(new NavMeshBuildMarkup { root = d.leafB, ignoreFromBuild = true }); }
+                foreach (var o in Object.FindObjectsByType<NavMeshObstacle>(FindObjectsSortMode.None)) o.enabled = false;
+                NavMeshBuilder.CollectSources(null, 1 << 0, NavMeshCollectGeometry.PhysicsColliders, 0, marks, src); var b = new Bounds(start, Vector3.one * 400f); crouch = NavMesh.AddNavMeshData(NavMeshBuilder.BuildNavMeshData(set, src, b, Vector3.zero, Quaternion.identity));
+                foreach (var o in Object.FindObjectsByType<NavMeshObstacle>(FindObjectsInactive.Include, FindObjectsSortMode.None)) o.enabled = o.GetComponent<Door>() == null;
+            }
+            var f = new NavMeshQueryFilter { agentTypeID = crouchType, areaMask = NavMesh.AllAreas }; var path = new NavMeshPath(); Vector3 p = z.transform.position + Vector3.down * .9f;
+            if (!NavMesh.SamplePosition(start, out var a, 1.5f, f) || !NavMesh.SamplePosition(p, out var h, 2f, f) || !NavMesh.CalculatePath(a.position, h.position, f, path) || path.status != NavMeshPathStatus.PathComplete) problems.Add("segredo bloqueado em " + p); else Debug.Log("[KIT] segredo acessível " + p);
+        }
         /// <summary>Verifica se tudo o que importa está sobre a navegação e pode ser alcançado do início.</summary>
         void Validate()
         {
@@ -502,8 +517,9 @@ namespace Abyssal.EditorTools
             var path = new NavMeshPath(); if (!NavMesh.SamplePosition(Lm.playerStart.position, out var s, 1f, NavMesh.AllAreas)) { problems.Add("início fora da navegação"); return; }
             void Check(string n, Vector3 p, float tol) { if (!NavMesh.SamplePosition(p, out var h, tol, NavMesh.AllAreas)) { problems.Add(n + " fora da navegação em " + p); return; } if (!NavMesh.CalculatePath(s.position, h.position, NavMesh.AllAreas, path) || path.status != NavMeshPathStatus.PathComplete) problems.Add(n + " inalcançável em " + p); }
             foreach (var e in Object.FindObjectsByType<Enemy>(FindObjectsInactive.Include, FindObjectsSortMode.None)) { Check(e.name, e.transform.position, .5f); if (e.brain.patrol != null) foreach (var p in e.brain.patrol) Check("ronda " + e.name, p.position, .8f); }
-            foreach (var i in Object.FindObjectsByType<Pickup>(FindObjectsInactive.Include, FindObjectsSortMode.None)) Check(i.name + " " + i.id, i.transform.position, 1.6f); foreach (var i in Object.FindObjectsByType<InteractSwitch>(FindObjectsSortMode.None)) Check("chave " + i.flag, i.transform.position + i.transform.forward * .9f, 1.2f);
-            foreach (var c in Object.FindObjectsByType<Checkpoint>(FindObjectsSortMode.None)) Check("checkpoint " + c.id, c.spawn.position, .6f); foreach (var z in Object.FindObjectsByType<SecretArea>(FindObjectsSortMode.None)) Check("segredo", z.transform.position, 1.6f);
+            foreach (var i in Object.FindObjectsByType<Pickup>(FindObjectsInactive.Include, FindObjectsSortMode.None)) { bool sec = false; foreach (var z in Object.FindObjectsByType<SecretArea>(FindObjectsSortMode.None)) if (z.GetComponent<Collider>().bounds.Contains(i.transform.position + Vector3.up * .3f)) sec = true; if (!sec) Check(i.name + " " + i.id, i.transform.position, 1.6f); } foreach (var i in Object.FindObjectsByType<InteractSwitch>(FindObjectsSortMode.None)) Check("chave " + i.flag, i.transform.position + i.transform.forward * .9f, 1.2f);
+            foreach (var c in Object.FindObjectsByType<Checkpoint>(FindObjectsSortMode.None)) Check("checkpoint " + c.id, c.spawn.position, .6f); foreach (var z in Object.FindObjectsByType<SecretArea>(FindObjectsSortMode.None)) Secrets(s.position, z);
+            if (crouchReady) { crouch.Remove(); NavMesh.RemoveSettings(crouchType); }
             foreach (Transform t in logic) if (t.name.StartsWith("Tour_")) Check(t.name, t.position, .8f);
         }
     }

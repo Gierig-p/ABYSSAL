@@ -52,7 +52,7 @@ namespace Abyssal
     /// <summary>Salvamento local em JSON, com escrita atômica para não corromper o progresso.</summary>
     public static class SaveSystem
     {
-        static string FilePath => Path.Combine(Application.persistentDataPath, AutoTestArgs.Active ? "teste_automatico.json" : "progresso.json");
+        static string FilePath => AutoTestArgs.Active ? Path.Combine(Application.temporaryCachePath, "teste_" + System.Diagnostics.Process.GetCurrentProcess().Id + ".json") : Path.Combine(Application.persistentDataPath, "progresso.json");
         static SaveData cached;
 
         public static SaveData Current

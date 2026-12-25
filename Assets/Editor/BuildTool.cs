@@ -21,6 +21,8 @@ namespace Abyssal.EditorTools
         public static void Prefabs() => Guard(PrefabBuilder.Run);
         public static void Level1() => Guard(SceneLevel01.Build);
         public static void Level1Player() => Guard(() => { SceneArena.Build(); SceneLevel01.Build(); Player(); });
+        public static void Level2Player() => Guard(() => { SceneLevel02.Build(); SceneExtras.Menu(); SceneExtras.Ending(); Player(); });
+        public static void Everything() => Guard(() => { PrefabBuilder.Run(); SceneArena.Build(); SceneLevel01.Build(); SceneLevel02.Build(); SceneExtras.Menu(); SceneExtras.Ending(); Player(); });
         public static void Arena() => Guard(SceneArena.Build);
         public static void PrefabsArenaPlayer() => Guard(() => { PrefabBuilder.Run(); SceneArena.Build(); Player(); });
         public static void ArenaPlayer() => Guard(() => { SceneArena.Build(); Player(); });
