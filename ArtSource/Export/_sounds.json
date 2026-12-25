@@ -1,0 +1,1172 @@
+[
+{
+"key": "revolver_fire",
+"volume": 1,
+"pitch": 0.03,
+"min": 4,
+"max": 70,
+"n": 3,
+"loop": false
+},
+{
+"key": "shotgun_fire",
+"volume": 1,
+"pitch": 0.03,
+"min": 4,
+"max": 80,
+"n": 3,
+"loop": false
+},
+{
+"key": "enemy_revolver",
+"volume": 0.9,
+"pitch": 0.06,
+"min": 4,
+"max": 60,
+"n": 2,
+"loop": false
+},
+{
+"key": "enemy_shotgun",
+"volume": 1,
+"pitch": 0.06,
+"min": 4,
+"max": 65,
+"n": 2,
+"loop": false
+},
+{
+"key": "dry_fire",
+"volume": 0.6,
+"pitch": 0.05,
+"min": 2,
+"max": 30,
+"n": 1,
+"loop": false
+},
+{
+"key": "revolver_cock",
+"volume": 0.6,
+"pitch": 0.04,
+"min": 2,
+"max": 20,
+"n": 2,
+"loop": false
+},
+{
+"key": "revolver_open",
+"volume": 0.8,
+"pitch": 0.05,
+"min": 2,
+"max": 30,
+"n": 1,
+"loop": false
+},
+{
+"key": "revolver_close",
+"volume": 0.9,
+"pitch": 0.05,
+"min": 2,
+"max": 30,
+"n": 1,
+"loop": false
+},
+{
+"key": "revolver_eject",
+"volume": 0.8,
+"pitch": 0.05,
+"min": 2,
+"max": 30,
+"n": 1,
+"loop": false
+},
+{
+"key": "revolver_insert",
+"volume": 0.7,
+"pitch": 0.05,
+"min": 2,
+"max": 20,
+"n": 3,
+"loop": false
+},
+{
+"key": "revolver_draw",
+"volume": 0.6,
+"pitch": 0.05,
+"min": 2,
+"max": 30,
+"n": 1,
+"loop": false
+},
+{
+"key": "shotgun_lever_open",
+"volume": 0.9,
+"pitch": 0.03,
+"min": 2,
+"max": 25,
+"n": 2,
+"loop": false
+},
+{
+"key": "shotgun_lever_close",
+"volume": 1,
+"pitch": 0.03,
+"min": 2,
+"max": 25,
+"n": 2,
+"loop": false
+},
+{
+"key": "enemy_lever",
+"volume": 0.8,
+"pitch": 0.06,
+"min": 2,
+"max": 30,
+"n": 1,
+"loop": false
+},
+{
+"key": "shotgun_insert",
+"volume": 0.8,
+"pitch": 0.05,
+"min": 2,
+"max": 20,
+"n": 3,
+"loop": false
+},
+{
+"key": "shotgun_draw",
+"volume": 0.7,
+"pitch": 0.05,
+"min": 2,
+"max": 30,
+"n": 1,
+"loop": false
+},
+{
+"key": "enemy_reload",
+"volume": 0.7,
+"pitch": 0.08,
+"min": 2,
+"max": 25,
+"n": 1,
+"loop": false
+},
+{
+"key": "casing_brass",
+"volume": 0.55,
+"pitch": 0.12,
+"min": 1.5,
+"max": 16,
+"n": 4,
+"loop": false
+},
+{
+"key": "casing_shell",
+"volume": 0.55,
+"pitch": 0.1,
+"min": 1.5,
+"max": 16,
+"n": 3,
+"loop": false
+},
+{
+"key": "bullet_whiz",
+"volume": 0.7,
+"pitch": 0.15,
+"min": 2,
+"max": 14,
+"n": 3,
+"loop": false
+},
+{
+"key": "impact_metal",
+"volume": 0.8,
+"pitch": 0.12,
+"min": 2,
+"max": 30,
+"n": 3,
+"loop": false
+},
+{
+"key": "impact_concrete",
+"volume": 0.8,
+"pitch": 0.12,
+"min": 2,
+"max": 28,
+"n": 3,
+"loop": false
+},
+{
+"key": "impact_wood",
+"volume": 0.8,
+"pitch": 0.12,
+"min": 2,
+"max": 28,
+"n": 2,
+"loop": false
+},
+{
+"key": "impact_glass",
+"volume": 0.8,
+"pitch": 0.12,
+"min": 2,
+"max": 30,
+"n": 2,
+"loop": false
+},
+{
+"key": "impact_water",
+"volume": 0.7,
+"pitch": 0.15,
+"min": 2,
+"max": 22,
+"n": 2,
+"loop": false
+},
+{
+"key": "impact_ice",
+"volume": 0.8,
+"pitch": 0.12,
+"min": 2,
+"max": 28,
+"n": 2,
+"loop": false
+},
+{
+"key": "impact_flesh",
+"volume": 0.95,
+"pitch": 0.12,
+"min": 2,
+"max": 28,
+"n": 4,
+"loop": false
+},
+{
+"key": "impact_head",
+"volume": 1,
+"pitch": 0.07,
+"min": 2,
+"max": 32,
+"n": 3,
+"loop": false
+},
+{
+"key": "impact_armor",
+"volume": 0.85,
+"pitch": 0.1,
+"min": 2,
+"max": 28,
+"n": 2,
+"loop": false
+},
+{
+"key": "head_burst",
+"volume": 1,
+"pitch": 0.06,
+"min": 3,
+"max": 35,
+"n": 2,
+"loop": false
+},
+{
+"key": "gore_burst",
+"volume": 0.95,
+"pitch": 0.08,
+"min": 3,
+"max": 32,
+"n": 2,
+"loop": false
+},
+{
+"key": "gore_tear",
+"volume": 0.9,
+"pitch": 0.1,
+"min": 3,
+"max": 28,
+"n": 2,
+"loop": false
+},
+{
+"key": "gib_land",
+"volume": 0.6,
+"pitch": 0.2,
+"min": 1.5,
+"max": 16,
+"n": 3,
+"loop": false
+},
+{
+"key": "body_fall",
+"volume": 0.85,
+"pitch": 0.1,
+"min": 2,
+"max": 26,
+"n": 2,
+"loop": false
+},
+{
+"key": "ice_shatter",
+"volume": 1,
+"pitch": 0.06,
+"min": 3,
+"max": 38,
+"n": 2,
+"loop": false
+},
+{
+"key": "prop_hit",
+"volume": 0.6,
+"pitch": 0.2,
+"min": 1.5,
+"max": 20,
+"n": 3,
+"loop": false
+},
+{
+"key": "break_wood",
+"volume": 0.9,
+"pitch": 0.08,
+"min": 2,
+"max": 30,
+"n": 2,
+"loop": false
+},
+{
+"key": "break_glass",
+"volume": 0.9,
+"pitch": 0.08,
+"min": 2,
+"max": 30,
+"n": 2,
+"loop": false
+},
+{
+"key": "break_metal",
+"volume": 0.9,
+"pitch": 0.08,
+"min": 2,
+"max": 32,
+"n": 2,
+"loop": false
+},
+{
+"key": "melee_swing",
+"volume": 0.7,
+"pitch": 0.1,
+"min": 2,
+"max": 18,
+"n": 2,
+"loop": false
+},
+{
+"key": "melee_hit",
+"volume": 1,
+"pitch": 0.08,
+"min": 2,
+"max": 22,
+"n": 2,
+"loop": false
+},
+{
+"key": "dog_bite",
+"volume": 1,
+"pitch": 0.08,
+"min": 2,
+"max": 22,
+"n": 2,
+"loop": false
+},
+{
+"key": "shock_cast",
+"volume": 0.95,
+"pitch": 0.05,
+"min": 3,
+"max": 34,
+"n": 3,
+"loop": false
+},
+{
+"key": "shock_hit",
+"volume": 0.85,
+"pitch": 0.08,
+"min": 3,
+"max": 30,
+"n": 3,
+"loop": false
+},
+{
+"key": "water_electric",
+"volume": 0.95,
+"pitch": 0.05,
+"min": 4,
+"max": 36,
+"n": 1,
+"loop": false
+},
+{
+"key": "spark",
+"volume": 0.6,
+"pitch": 0.15,
+"min": 2,
+"max": 20,
+"n": 3,
+"loop": false
+},
+{
+"key": "power_switch",
+"volume": 0.6,
+"pitch": 0.05,
+"min": 2,
+"max": 30,
+"n": 1,
+"loop": false
+},
+{
+"key": "levitate_cast",
+"volume": 0.95,
+"pitch": 0.03,
+"min": 3,
+"max": 34,
+"n": 1,
+"loop": false
+},
+{
+"key": "levitate_wave",
+"volume": 0.9,
+"pitch": 0.04,
+"min": 3,
+"max": 34,
+"n": 1,
+"loop": false
+},
+{
+"key": "freeze_cast",
+"volume": 0.95,
+"pitch": 0.05,
+"min": 3,
+"max": 34,
+"n": 2,
+"loop": false
+},
+{
+"key": "freeze_hit",
+"volume": 0.95,
+"pitch": 0.06,
+"min": 3,
+"max": 32,
+"n": 2,
+"loop": false
+},
+{
+"key": "mutant_hurt",
+"volume": 0.9,
+"pitch": 0.09,
+"min": 2,
+"max": 30,
+"n": 3,
+"loop": false
+},
+{
+"key": "mutant_death",
+"volume": 1,
+"pitch": 0.07,
+"min": 2,
+"max": 30,
+"n": 2,
+"loop": false
+},
+{
+"key": "mutant_alert",
+"volume": 1,
+"pitch": 0.06,
+"min": 3,
+"max": 40,
+"n": 2,
+"loop": false
+},
+{
+"key": "mutant_idle",
+"volume": 0.6,
+"pitch": 0.12,
+"min": 2,
+"max": 22,
+"n": 3,
+"loop": false
+},
+{
+"key": "mutant_chase",
+"volume": 0.8,
+"pitch": 0.1,
+"min": 2,
+"max": 30,
+"n": 3,
+"loop": false
+},
+{
+"key": "mutant_attack",
+"volume": 1,
+"pitch": 0.08,
+"min": 2,
+"max": 30,
+"n": 2,
+"loop": false
+},
+{
+"key": "gunner_hurt",
+"volume": 0.9,
+"pitch": 0.09,
+"min": 2,
+"max": 30,
+"n": 3,
+"loop": false
+},
+{
+"key": "gunner_death",
+"volume": 1,
+"pitch": 0.07,
+"min": 2,
+"max": 30,
+"n": 2,
+"loop": false
+},
+{
+"key": "gunner_alert",
+"volume": 1,
+"pitch": 0.06,
+"min": 3,
+"max": 40,
+"n": 2,
+"loop": false
+},
+{
+"key": "gunner_idle",
+"volume": 0.6,
+"pitch": 0.12,
+"min": 2,
+"max": 22,
+"n": 3,
+"loop": false
+},
+{
+"key": "gunner_chase",
+"volume": 0.8,
+"pitch": 0.1,
+"min": 2,
+"max": 30,
+"n": 3,
+"loop": false
+},
+{
+"key": "gunner_attack",
+"volume": 1,
+"pitch": 0.08,
+"min": 2,
+"max": 30,
+"n": 2,
+"loop": false
+},
+{
+"key": "brute_hurt",
+"volume": 0.9,
+"pitch": 0.09,
+"min": 2,
+"max": 36,
+"n": 3,
+"loop": false
+},
+{
+"key": "brute_death",
+"volume": 1,
+"pitch": 0.07,
+"min": 2,
+"max": 36,
+"n": 2,
+"loop": false
+},
+{
+"key": "brute_alert",
+"volume": 1,
+"pitch": 0.06,
+"min": 3,
+"max": 46,
+"n": 2,
+"loop": false
+},
+{
+"key": "brute_idle",
+"volume": 0.6,
+"pitch": 0.12,
+"min": 2,
+"max": 28,
+"n": 3,
+"loop": false
+},
+{
+"key": "brute_chase",
+"volume": 0.8,
+"pitch": 0.1,
+"min": 2,
+"max": 36,
+"n": 3,
+"loop": false
+},
+{
+"key": "brute_attack",
+"volume": 1,
+"pitch": 0.08,
+"min": 2,
+"max": 36,
+"n": 2,
+"loop": false
+},
+{
+"key": "dog_hurt",
+"volume": 0.9,
+"pitch": 0.1,
+"min": 2,
+"max": 30,
+"n": 2,
+"loop": false
+},
+{
+"key": "dog_death",
+"volume": 1,
+"pitch": 0.08,
+"min": 2,
+"max": 32,
+"n": 1,
+"loop": false
+},
+{
+"key": "dog_alert",
+"volume": 1,
+"pitch": 0.08,
+"min": 3,
+"max": 42,
+"n": 2,
+"loop": false
+},
+{
+"key": "dog_idle",
+"volume": 0.6,
+"pitch": 0.1,
+"min": 2,
+"max": 20,
+"n": 2,
+"loop": false
+},
+{
+"key": "dog_chase",
+"volume": 0.85,
+"pitch": 0.12,
+"min": 2,
+"max": 30,
+"n": 3,
+"loop": false
+},
+{
+"key": "dog_attack",
+"volume": 1,
+"pitch": 0.1,
+"min": 2,
+"max": 30,
+"n": 2,
+"loop": false
+},
+{
+"key": "dog_leap",
+"volume": 1,
+"pitch": 0.08,
+"min": 3,
+"max": 34,
+"n": 1,
+"loop": false
+},
+{
+"key": "brute_ready",
+"volume": 1,
+"pitch": 0.05,
+"min": 3,
+"max": 34,
+"n": 1,
+"loop": false
+},
+{
+"key": "player_hurt",
+"volume": 0.8,
+"pitch": 0.08,
+"min": 2,
+"max": 20,
+"n": 3,
+"loop": false
+},
+{
+"key": "player_death",
+"volume": 0.95,
+"pitch": 0.05,
+"min": 2,
+"max": 30,
+"n": 1,
+"loop": false
+},
+{
+"key": "breath",
+"volume": 0.35,
+"pitch": 0.08,
+"min": 2,
+"max": 30,
+"n": 1,
+"loop": false
+},
+{
+"key": "breath_hard",
+"volume": 0.55,
+"pitch": 0.06,
+"min": 2,
+"max": 20,
+"n": 2,
+"loop": false
+},
+{
+"key": "heartbeat",
+"volume": 0.8,
+"pitch": 0.02,
+"min": 2,
+"max": 30,
+"n": 1,
+"loop": false
+},
+{
+"key": "step_concrete",
+"volume": 0.5,
+"pitch": 0.1,
+"min": 1.5,
+"max": 18,
+"n": 4,
+"loop": false
+},
+{
+"key": "step_wood",
+"volume": 0.55,
+"pitch": 0.1,
+"min": 1.5,
+"max": 18,
+"n": 3,
+"loop": false
+},
+{
+"key": "step_metal",
+"volume": 0.55,
+"pitch": 0.1,
+"min": 1.5,
+"max": 20,
+"n": 4,
+"loop": false
+},
+{
+"key": "step_water",
+"volume": 0.6,
+"pitch": 0.12,
+"min": 1.5,
+"max": 18,
+"n": 3,
+"loop": false
+},
+{
+"key": "jump",
+"volume": 0.45,
+"pitch": 0.08,
+"min": 2,
+"max": 30,
+"n": 1,
+"loop": false
+},
+{
+"key": "use_medkit",
+"volume": 0.8,
+"pitch": 0.05,
+"min": 2,
+"max": 30,
+"n": 1,
+"loop": false
+},
+{
+"key": "use_potion",
+"volume": 0.8,
+"pitch": 0.05,
+"min": 2,
+"max": 30,
+"n": 1,
+"loop": false
+},
+{
+"key": "pickup_item",
+"volume": 0.7,
+"pitch": 0.03,
+"min": 2,
+"max": 30,
+"n": 1,
+"loop": false
+},
+{
+"key": "pickup_ammo",
+"volume": 0.7,
+"pitch": 0.05,
+"min": 2,
+"max": 30,
+"n": 1,
+"loop": false
+},
+{
+"key": "pickup_major",
+"volume": 0.9,
+"pitch": 0.0,
+"min": 2,
+"max": 30,
+"n": 1,
+"loop": false
+},
+{
+"key": "ui_click",
+"volume": 0.5,
+"pitch": 0,
+"min": 2,
+"max": 30,
+"n": 1,
+"loop": false
+},
+{
+"key": "ui_hover",
+"volume": 0.22,
+"pitch": 0,
+"min": 2,
+"max": 30,
+"n": 1,
+"loop": false
+},
+{
+"key": "ui_deny",
+"volume": 0.5,
+"pitch": 0,
+"min": 2,
+"max": 30,
+"n": 1,
+"loop": false
+},
+{
+"key": "secret",
+"volume": 0.8,
+"pitch": 0,
+"min": 2,
+"max": 30,
+"n": 1,
+"loop": false
+},
+{
+"key": "checkpoint",
+"volume": 0.6,
+"pitch": 0,
+"min": 2,
+"max": 30,
+"n": 1,
+"loop": false
+},
+{
+"key": "objective",
+"volume": 0.6,
+"pitch": 0,
+"min": 2,
+"max": 30,
+"n": 1,
+"loop": false
+},
+{
+"key": "hit_normal",
+"volume": 0.45,
+"pitch": 0.03,
+"min": 2,
+"max": 30,
+"n": 1,
+"loop": false
+},
+{
+"key": "hit_head",
+"volume": 0.65,
+"pitch": 0.02,
+"min": 2,
+"max": 30,
+"n": 1,
+"loop": false
+},
+{
+"key": "hit_kill",
+"volume": 0.65,
+"pitch": 0.02,
+"min": 2,
+"max": 30,
+"n": 1,
+"loop": false
+},
+{
+"key": "hit_headkill",
+"volume": 0.8,
+"pitch": 0.02,
+"min": 2,
+"max": 30,
+"n": 1,
+"loop": false
+},
+{
+"key": "door_open",
+"volume": 0.8,
+"pitch": 0.05,
+"min": 2,
+"max": 26,
+"n": 1,
+"loop": false
+},
+{
+"key": "door_close",
+"volume": 0.8,
+"pitch": 0.05,
+"min": 2,
+"max": 26,
+"n": 1,
+"loop": false
+},
+{
+"key": "door_locked",
+"volume": 0.7,
+"pitch": 0.04,
+"min": 2,
+"max": 20,
+"n": 1,
+"loop": false
+},
+{
+"key": "door_unlock",
+"volume": 0.9,
+"pitch": 0.03,
+"min": 2,
+"max": 24,
+"n": 1,
+"loop": false
+},
+{
+"key": "lever_big",
+"volume": 1,
+"pitch": 0.03,
+"min": 3,
+"max": 34,
+"n": 1,
+"loop": false
+},
+{
+"key": "light_buzz",
+"volume": 0.5,
+"pitch": 0.1,
+"min": 1.5,
+"max": 12,
+"n": 2,
+"loop": false
+},
+{
+"key": "pipe_burst",
+"volume": 1,
+"pitch": 0.04,
+"min": 4,
+"max": 45,
+"n": 1,
+"loop": false
+},
+{
+"key": "drip",
+"volume": 0.5,
+"pitch": 0.18,
+"min": 1.5,
+"max": 14,
+"n": 4,
+"loop": false
+},
+{
+"key": "metal_groan",
+"volume": 0.8,
+"pitch": 0.15,
+"min": 5,
+"max": 50,
+"n": 3,
+"loop": false
+},
+{
+"key": "whale",
+"volume": 0.8,
+"pitch": 0.08,
+"min": 10,
+"max": 120,
+"n": 2,
+"loop": false
+},
+{
+"key": "elevator_arrive",
+"volume": 1,
+"pitch": 0,
+"min": 4,
+"max": 45,
+"n": 1,
+"loop": false
+},
+{
+"key": "elevator_go",
+"volume": 1,
+"pitch": 0,
+"min": 2,
+"max": 30,
+"n": 1,
+"loop": false
+},
+{
+"key": "pod_hiss",
+"volume": 0.9,
+"pitch": 0.03,
+"min": 4,
+"max": 40,
+"n": 1,
+"loop": false
+},
+{
+"key": "pod_ready",
+"volume": 1,
+"pitch": 0,
+"min": 5,
+"max": 60,
+"n": 1,
+"loop": false
+},
+{
+"key": "pod_launch",
+"volume": 1,
+"pitch": 0,
+"min": 2,
+"max": 30,
+"n": 1,
+"loop": false
+},
+{
+"key": "alarm_far",
+"volume": 0.55,
+"pitch": 0.02,
+"min": 8,
+"max": 70,
+"n": 1,
+"loop": false
+},
+{
+"key": "distant_boom",
+"volume": 0.8,
+"pitch": 0.15,
+"min": 10,
+"max": 90,
+"n": 2,
+"loop": false
+},
+{
+"key": "amb_deep",
+"volume": 0.8,
+"pitch": 0,
+"min": 3,
+"max": 22,
+"n": 1,
+"loop": true
+},
+{
+"key": "amb_lab",
+"volume": 0.6,
+"pitch": 0,
+"min": 3,
+"max": 22,
+"n": 1,
+"loop": true
+},
+{
+"key": "amb_flood",
+"volume": 0.7,
+"pitch": 0,
+"min": 3,
+"max": 22,
+"n": 1,
+"loop": true
+},
+{
+"key": "amb_menu",
+"volume": 0.8,
+"pitch": 0,
+"min": 3,
+"max": 22,
+"n": 1,
+"loop": true
+},
+{
+"key": "generator",
+"volume": 0.8,
+"pitch": 0,
+"min": 4,
+"max": 30,
+"n": 1,
+"loop": true
+},
+{
+"key": "leak",
+"volume": 0.6,
+"pitch": 0,
+"min": 2,
+"max": 16,
+"n": 1,
+"loop": true
+},
+{
+"key": "steam",
+"volume": 0.5,
+"pitch": 0,
+"min": 2,
+"max": 14,
+"n": 1,
+"loop": true
+},
+{
+"key": "alarm",
+"volume": 0.55,
+"pitch": 0,
+"min": 6,
+"max": 45,
+"n": 1,
+"loop": true
+},
+{
+"key": "hum",
+"volume": 0.45,
+"pitch": 0,
+"min": 1.5,
+"max": 12,
+"n": 1,
+"loop": true
+},
+{
+"key": "fire",
+"volume": 0.6,
+"pitch": 0,
+"min": 2,
+"max": 16,
+"n": 1,
+"loop": true
+},
+{
+"key": "ending_theme",
+"volume": 0.9,
+"pitch": 0,
+"min": 2,
+"max": 30,
+"n": 1,
+"loop": false
+}
+]

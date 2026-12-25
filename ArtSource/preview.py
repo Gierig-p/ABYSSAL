@@ -11,6 +11,11 @@ def load(name):
     def mat(tex, em):
         if tex in mats: return mats[tex]
         m = bpy.data.materials.new(tex); m.use_nodes = True; nt = m.node_tree; b = nt.nodes["Principled BSDF"]; b.inputs["Roughness"].default_value = 0.75
+        G = {"glow_warm":(1,.75,.35),"glow_red":(1,.1,.06),"glow_green":(.2,1,.5),"glow_cyan":(.1,.8,1),"glow_purple":(.6,.2,1),"glow_ice":(.6,.9,1),"glow_amber":(1,.5,.1),"dark":(.01,.01,.012),"liquid":(.1,.5,.4),"white":(.8,.8,.75),"red":(.5,.04,.03)}
+        if tex in G:
+            b.inputs["Base Color"].default_value = (*G[tex],1)
+            if tex[:4] == "glow": b.inputs["Emission Color"].default_value = (*G[tex],1); b.inputs["Emission Strength"].default_value = 2
+            mats[tex] = m; return m
         for fd in ("Characters","Environment"):
             f = f"{H}/../Assets/Art/Textures/{fd}/{tex}.png"
             if os.path.exists(f): break
@@ -28,7 +33,7 @@ def load(name):
         me.from_pydata([(v[0],v[2],v[1]) for v in V], [], [(t[i],t[i+2],t[i+1]) for i in range(0,len(t),3)])
         uv = me.uv_layers.new(); col = me.color_attributes.new("Col","FLOAT_COLOR","CORNER")
         for l in me.loops: uv.data[l.index].uv = p["uv"][l.vertex_index*2:l.vertex_index*2+2]; k = p["c"][l.vertex_index]; col.data[l.index].color = (k,k,k,1)
-        N = np.array(p["n"]).reshape(-1,3)@R.T; me.normals_split_custom_set_from_vertices([(n[0],n[2],n[1]) for n in N]); tx = p.get("tex") or d["texture"]; me.materials.append(mat(tx, d["emission"] and tx+"_e")); o = bpy.data.objects.new(p["name"], me); sc.collection.objects.link(o); objs.append(o)
+        N = np.array(p["n"]).reshape(-1,3)@R.T; me.normals_split_custom_set_from_vertices([(n[0],n[2],n[1]) for n in N]); tx = p.get("tex") or d["texture"]; me.materials.append(mat(tx, d["emission"] and os.path.exists(f"{H}/../Assets/Art/Textures/Characters/{tx}_e.png") and tx+"_e")); o = bpy.data.objects.new(p["name"], me); sc.collection.objects.link(o); objs.append(o)
     return objs
 sc.render.engine = 'BLENDER_EEVEE' if 'BLENDER_EEVEE' in [e.identifier for e in bpy.types.RenderSettings.bl_rna.properties['engine'].enum_items] else 'BLENDER_EEVEE_NEXT'
 w = bpy.data.worlds.new("w"); sc.world = w; w.use_nodes = True; w.node_tree.nodes["Background"].inputs[0].default_value = (0.16,0.2,0.24,1); w.node_tree.nodes["Background"].inputs[1].default_value = 0.8

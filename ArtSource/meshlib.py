@@ -31,7 +31,7 @@ class Part:
     def __init__(self, name, parent=None, pos=(0,0,0), rotation=(0,0,0), mat=0):
         self.name, self.parent, self.pos, self.rotation, self.mat = name, parent, tuple(pos), tuple(rotation), mat
         self.v, self.n, self.uv, self.c, self.t = [], [], [], [], []
-        self.xf = [(np.eye(3), np.zeros(3))]; self.grid = 4; self.mirror = 1.0; self.tint = 1.0; self.tex = ""
+        self.xf = [(np.eye(3), np.zeros(3))]; self.grid = 4; self.mirror = 1.0; self.tint = 1.0; self.tex = ""; self.wuv = 0.0
 
     # --- pilha de transformações locais ---
     def push(self, pos=(0,0,0), r=(0,0,0), s=1.0):
@@ -225,7 +225,17 @@ class Model:
                     cache[key] = 1 - strength*min(1, occ/rays*1.35)
                 p.c[i] *= cache[key]
         return self
+    def world_uv(self):
+        """Projeção triplanar com densidade constante de texels (peças de cenário)."""
+        for p in self.parts:
+            if not p.wuv: continue
+            for i in range(0, len(p.t), 3):
+                a, b, c = [np.array(p.v[j]) for j in p.t[i:i+3]]; n = np.abs(np.cross(b-a, c-a)); k = int(np.argmax(n*np.array([1.02,1.01,1])))
+                ax = {0:(2,1),1:(0,2),2:(0,1)}[k]
+                for j in p.t[i:i+3]: q = p.v[j]; p.uv[j] = (q[ax[0]]/p.wuv, q[ax[1]]/p.wuv)
+        return self
     def save(self, folder):
+        self.world_uv()
         out = {"name": self.name, "texture": self.texture, "emission": self.emission or "", "parts": []}
         for p in self.parts:
             f = lambda a, d=5: [round(float(x),d) for v in a for x in v]
