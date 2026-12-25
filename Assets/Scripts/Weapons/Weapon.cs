@@ -15,8 +15,6 @@ namespace Abyssal
         float smokeUntil;
 
         public bool Reloading { get; protected set; }
-        /// <summary>Progresso da recarga (0 a 1) para o HUD.</summary>
-        public float ReloadProgress { get; protected set; }
         public int Mag => rig.inventory.Mag(data.kind);
         public int Reserve => rig.inventory.Reserve(data.kind);
         public virtual bool Busy => Time.time < nextFire;
@@ -32,7 +30,7 @@ namespace Abyssal
         }
 
         public virtual void OnEquip() { gameObject.SetActive(true); }
-        public virtual void OnHolster() { Reloading = false; ReloadProgress = 0f; gameObject.SetActive(false); }
+        public virtual void OnHolster() { Reloading = false; gameObject.SetActive(false); }
 
         public void HandleInput(bool firePressed, bool fireHeld, bool reload)
         {
@@ -149,6 +147,19 @@ namespace Abyssal
         {
             model.localPosition = basePos + offset + kickPos.value;
             model.localRotation = baseRot * Quaternion.Euler(euler + kickRot.value);
+        }
+
+        /// <summary>Ponto do mundo no espaço do modelo, onde os caminhos da mão são descritos.</summary>
+        protected Vector3 InModel(Vector3 world) => model.InverseTransformPoint(world);
+
+        /// <summary>Orientação da mão descrita do ponto de vista do jogador, convertida para o espaço da arma.</summary>
+        protected Quaternion Seen(string name, Vector3 e) => Quaternion.Inverse(model.rotation) * rig.cam.cam.transform.rotation * Quaternion.Euler(Tune.V(name, e));
+
+        /// <summary>Mostra a munição presa entre os dedos; fica suspensa no lugar se a mão for usar um poder.</summary>
+        protected void Carry(Transform item, Vector3 localPos, Quaternion localRot, bool show)
+        {
+            if (item.gameObject.activeSelf != show) item.gameObject.SetActive(show);
+            if (show) item.SetPositionAndRotation(model.TransformPoint(localPos), model.rotation * localRot);
         }
 
         protected void EjectCasing(GameObject prefab, Vector3 viewPoint, Vector3 velocity)

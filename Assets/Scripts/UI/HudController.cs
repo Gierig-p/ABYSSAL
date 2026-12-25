@@ -10,7 +10,7 @@ namespace Abyssal
         class Bar { public RectTransform fill, lag; public Image fillImg; public RectTransform root; public float shown = 1f, lagV = 1f, shake; public Text value; public Color color; public float flash; }
         class Dir { public RectTransform r; public Image img; public Vector3 from; public float t; }
         Bar hp, mp; PlayerRig rig;
-        Image powerIcon, powerCool, weaponIcon, reloadFill, vignette, healFlash; RectTransform reloadRoot; Text powerName, medkits, potions, mag, reserve, lowAmmo, prompt, objective, area, powerKeys;
+        Image powerIcon, powerCool, weaponIcon, vignette, healFlash; Text powerName, medkits, potions, mag, reserve, lowAmmo, prompt, objective, area, powerKeys;
         readonly RectTransform[] cross = new RectTransform[4]; readonly Image[] crossImg = new Image[4]; Image dot;
         readonly RectTransform[] hit = new RectTransform[4]; readonly Image[] hitImg = new Image[4]; float hitT = 1f, hitScale = 1f, hitDur = 0.18f; Color hitColor; Image hitRing; bool ringOn; int hitPriority;
         readonly Dir[] dirs = new Dir[5]; int nextDir;
@@ -46,10 +46,6 @@ namespace Abyssal
             reserve = UiKit.Label(UiKit.At("Reserva", am, new Vector2(1f, 0.5f), new Vector2(-24f, -10f), new Vector2(92f, 60f)), "/24", 46, UiKit.Brass, TextAnchor.MiddleLeft);
             lowAmmo = UiKit.Label(UiKit.At("Aviso", transform, br, new Vector2(-34f, 174f), new Vector2(420f, 40f)), "", 32, UiKit.Red, TextAnchor.MiddleRight);
 
-            reloadRoot = UiKit.At("Recarregando", transform, mid, new Vector2(0f, -74f), new Vector2(150f, 9f));
-            UiKit.Img(reloadRoot, new Color(0f, 0f, 0f, 0.6f));
-            var rf = UiKit.Rect("Barra", reloadRoot, Vector2.zero, Vector2.one, new Vector2(0f, 0.5f), Vector2.zero, Vector2.zero);
-            reloadFill = UiKit.Img(rf, UiKit.Brass, "ui_white"); reloadFill.type = Image.Type.Filled; reloadFill.fillMethod = Image.FillMethod.Horizontal;
 
             dot = UiKit.Img(UiKit.At("Ponto", transform, mid, Vector2.zero, new Vector2(4f, 4f)), new Color(0.95f, 0.95f, 0.85f, 0.9f));
             for (int i = 0; i < 4; i++)
@@ -183,8 +179,6 @@ namespace Abyssal
             float blink = 0.55f + 0.45f * Mathf.Sin(Time.unscaledTime * 9f);
             string msg = w.Reloading ? "" : w.Mag == 0 && w.Reserve == 0 ? "SEM MUNIÇÃO" : w.Mag == 0 ? "RECARREGUE [" + GameInput.KeyName(GameInput.Reload) + "]" : low || w.Mag + w.Reserve <= 6 ? "MUNIÇÃO BAIXA" : "";
             lowAmmo.text = msg; lowAmmo.color = new Color(UiKit.Red.r, UiKit.Red.g, UiKit.Red.b, blink);
-            if (reloadRoot.gameObject.activeSelf != w.Reloading) reloadRoot.gameObject.SetActive(w.Reloading);
-            reloadFill.fillAmount = w.ReloadProgress;
         }
 
         void UpdateCross(float dt)

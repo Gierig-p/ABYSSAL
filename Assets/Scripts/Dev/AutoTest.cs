@@ -41,7 +41,7 @@ namespace Abyssal
             AudioListener.volume = 0f;
             yield return null; yield return null;
             string m = AutoTestArgs.Mode;
-            IEnumerator run = m == "arena" ? Arena() : m == "level1" ? Level(1) : m == "level2" ? Level(2) : m == "menu" ? Menu() : m == "ending" ? Ending() : m == "items" ? Items() : m == "tour1" ? Tour(1) : m == "tour2" ? Tour(2) : m == "tour0" || m == "touror" ? Tour(0) : Perf();
+            IEnumerator run = m == "arena" ? Arena() : m == "level1" ? Level(1) : m == "level2" ? Level(2) : m == "menu" ? Menu() : m == "ending" ? Ending() : m == "items" ? Items() : m == "reload" ? Reload() : m == "tour1" ? Tour(1) : m == "tour2" ? Tour(2) : m == "tour0" || m == "touror" ? Tour(0) : Perf();
             yield return StartCoroutine(run);
             Finish();
         }
@@ -230,6 +230,30 @@ namespace Abyssal
         {
             SaveSystem.Current.previousStats = new RunStats { time = 730f, kills = 75, headshots = 31, shots = 160, hits = 108, powersUsed = 22, secrets = 4, deaths = 1 };
             GameManager.I.Load(GameManager.EndingScene); yield return new WaitForSeconds(2f); for (int i = 0; i < 6; i++) { yield return Shot("final"); yield return new WaitForSeconds(4.6f); } yield return new WaitForSeconds(4f); yield return Shot("final_tela"); Check("cena final", SceneManager.GetActiveScene().name == GameManager.EndingScene);
+        }
+
+        /// <summary>Fotografa a recarga de cada arma quadro a quadro, com e sem poder no meio.</summary>
+        IEnumerator Reload()
+        {
+            yield return LoadGame(GameManager.Arena); Clear(); GameInput.Bot.active = true; var p = PlayerRig.I; p.vitals.Invulnerable = true; yield return null;
+            float step = float.Parse(AutoTestArgs.Get("-step", "0.1"), System.Globalization.CultureInfo.InvariantCulture); string only = AutoTestArgs.Get("-weapon", "");
+            foreach (WeaponKind k in System.Enum.GetValues(typeof(WeaponKind)))
+                foreach (bool cast in new[] { false, true })
+                {
+                    if (only != "" && only != k.ToString()) continue;
+                    p.inventory.Restore(new InventoryState { mana = 100f, revolverMag = 6, revolverReserve = 72, shotgunMag = 6, shotgunReserve = 36, hasShotgun = true, hasLevitate = true, hasFreeze = true, weapon = (int)k }); p.weapons.Select(k, true); yield return new WaitForSeconds(1.2f);
+                    int full = GameAssets.I.Weapon(k).magazine; while (p.inventory.Mag(k) > (cast ? full - 3 : 0)) p.inventory.SpendRound(k); yield return null;
+                    GameInput.Bot.Press(GameInput.Reload); float t0 = Time.time, mana = p.vitals.Mana; int n = 0, castMag = -1, minMag = 0; bool lost = false;
+                    yield return null; yield return null;
+                    while (p.weapons.Active.Reloading && Time.time - t0 < 9f)
+                    {
+                        if (Time.time - t0 >= n * step) { yield return Shot((cast ? "p_" : "") + k + "_" + n.ToString("00")); n++; }
+                        if (cast && castMag < 0 && p.inventory.Mag(k) >= full - 2) { castMag = p.inventory.Mag(k); minMag = castMag; GameInput.Bot.cast = true; yield return null; yield return null; GameInput.Bot.cast = false; }
+                        if (p.inventory.Mag(k) < minMag) lost = true; yield return null;
+                    }
+                    Check("recarga completa " + k + (cast ? " com poder no meio" : ""), p.inventory.Mag(k) == full && !p.weapons.Active.Reloading && !lost, p.inventory.Mag(k) + "/" + full + " em " + (Time.time - t0).ToString("0.00") + " s");
+                    if (cast) Check("poder saiu durante a recarga " + k, p.vitals.Mana < mana - 5f, mana + " → " + p.vitals.Mana);
+                }
         }
 
         /// <summary>Entra em cada área secreta e coleta cada item das duas fases.</summary>

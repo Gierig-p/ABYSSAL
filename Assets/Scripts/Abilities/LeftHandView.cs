@@ -2,10 +2,15 @@ using UnityEngine;
 
 namespace Abyssal
 {
+    /// <summary>Como a mão segura: pinça (munição), palma (empurra) ou apoio (sustenta a arma).</summary>
+    public enum HandGrip { Pinch, Palm, Support }
+
     /// <summary>
-    /// Mão esquerda mutante. Cada poder tem pose de repouso, gesto de uso e efeitos próprios,
-    /// independentes da animação da arma.
+    /// Mão esquerda mutante. Cada poder tem pose de repouso, gesto de uso e efeitos próprios.
+    /// As armas pedem a mão emprestada por <see cref="Follow"/>; um poder ou consumível a toma de volta
+    /// na hora, e a arma espera com a recarga pausada até ela voltar.
     /// </summary>
+    [DefaultExecutionOrder(50)]
     public class LeftHandView : MonoBehaviour
     {
         public Transform model, palm;
@@ -24,7 +29,22 @@ namespace Abyssal
         static readonly int VeinId = Shader.PropertyToID("_EmissionColor"), FrostId = Shader.PropertyToID("_Frost");
         float frost; Color vein = Color.cyan;
 
-        public Transform Palm => palm;
+        // Tarefa pedida pela arma neste quadro, no espaço da própria arma.
+        Transform taskSpace; Vector3 taskPos; Quaternion taskRot; HandGrip grip; int taskFrame = -9;
+        float hold;
+        /// <summary>Poder ou consumível em andamento: a mão não pode ajudar a arma.</summary>
+        public bool Occupied => castT < 0.42f || useT < 0.5f;
+        /// <summary>A mão já está no lugar pedido pela arma.</summary>
+        public bool Holding => hold > 0.96f && !Occupied;
+        /// <summary>Onde a mão busca munição: abaixo da tela, à esquerda.</summary>
+        public Vector3 Pouch => model.parent.TransformPoint(basePos + new Vector3(-0.01f, -0.16f, -0.02f));
+
+        /// <summary>Leva a mão a um ponto da arma. Deve ser chamado a cada quadro enquanto ela for necessária.</summary>
+        public void Follow(Transform space, Vector3 localPos, Quaternion localRot, HandGrip g) { taskSpace = space; taskPos = localPos; taskRot = localRot; grip = g; taskFrame = Time.frameCount; }
+
+        // Dedos em cada pegada: polegar, indicador, médio, anelar, mínimo.
+        static readonly float[][] GripA = { new[] { 34f, 46f, 52f, 62f, 68f }, new[] { 6f, 4f, 2f, 4f, 8f }, new[] { 26f, 38f, 40f, 42f, 44f } };
+        static readonly float[][] GripB = { new[] { 30f, 44f, 52f, 70f, 74f }, new[] { 8f, 10f, 10f, 12f, 14f }, new[] { 24f, 46f, 50f, 52f, 54f } };
 
         // Curvatura dos dedos por poder (graus, base e ponta).
         static readonly float[][] RestA = {
@@ -47,9 +67,12 @@ namespace Abyssal
         public void PlayDeny() { if (denyT > 0.4f) denyT = 0f; }
         public void PlayUse() => useT = 0f;
 
-        void Update()
+        void LateUpdate()
         {
             float dt = Time.deltaTime;
+            if (dt <= 0f) return;
+            bool task = taskFrame == Time.frameCount && taskSpace != null;
+            hold = Mathf.MoveTowards(hold, task && !Occupied ? 1f : 0f, dt / (Occupied ? 0.05f : task ? 0.15f : 0.2f));
             castT += dt; denyT += dt; useT += dt;
             switchT = Mathf.Min(1f, switchT + dt / 0.35f);
             int i = (int)kind;
@@ -79,10 +102,6 @@ namespace Abyssal
             float swap = Mathf.Sin(switchT * Mathf.PI);
             pos += new Vector3(-0.02f, -0.1f, -0.03f) * swap; rot += new Vector3(24f, 0f, 30f) * swap; fist = Mathf.Max(fist, swap);
             if (denyT < 0.3f) { rot.z += Mathf.Sin(denyT * 60f) * 7f * (1f - denyT / 0.3f); fist = 0.7f; }
-            // Recarga: a mão se volta para a arma e conduz a munição pelo ar.
-            bool feeding = rig.weapons.Active != null && rig.weapons.Active.Reloading && castT > 0.5f;
-            feed = MathUtil.Damp(feed, feeding ? 1f : 0f, 9f, dt);
-            pos += new Vector3(0.05f, 0.03f, -0.01f) * feed; rot += new Vector3(-10f, 16f, -34f) * feed; spread = Mathf.Max(spread, feed * 0.5f);
             // Uso de consumível: mão recolhe com o punho fechado.
             float use = MathUtil.Pulse(useT, 0f, 0.55f);
             pos += new Vector3(0.05f, 0.06f, -0.09f) * use; rot += new Vector3(-30f, 30f, 20f) * use; fist = Mathf.Max(fist, use);
@@ -94,15 +113,27 @@ namespace Abyssal
                 float wave = Mathf.Sin(Time.time * (1.2f + f * 0.17f) + f * 1.3f) * 3.5f;
                 float a = Mathf.Lerp(Mathf.Lerp(RestA[i][f], -4f, Mathf.Clamp01(spread)), 78f, fist) + wave;
                 float b = Mathf.Lerp(Mathf.Lerp(RestB[i][f], 6f, Mathf.Clamp01(spread)), 82f, fist) + wave;
+                a = Mathf.Lerp(a, GripA[(int)grip][f], hold); b = Mathf.Lerp(b, GripB[(int)grip][f], hold);
                 curlA[f] = MathUtil.Damp(curlA[f], a, 24f, dt); curlB[f] = MathUtil.Damp(curlB[f], b, 24f, dt);
                 if (f == 0) { fingerA[0].localRotation = Quaternion.Euler(curlA[0] * 0.6f, -curlA[0] * 0.5f, 0f); fingerB[0].localRotation = Quaternion.Euler(curlB[0] * 0.5f, -curlB[0] * 0.5f, 0f); continue; }
                 float fan = (2.5f - f) * (3f + 5f * Mathf.Clamp01(spread));
                 fingerA[f].localRotation = Quaternion.Euler(curlA[f], fan, 0f);
                 fingerB[f].localRotation = Quaternion.Euler(curlB[f], 0f, 0f);
             }
+            if (hold > 0f && taskSpace != null) Attach();
             UpdateFx(data, dt);
         }
-        float feed;
+
+        /// <summary>Coloca o ponto de contato da mão (pinça ou palma) exatamente sobre o ponto pedido.</summary>
+        void Attach()
+        {
+            Vector3 anchor = grip == HandGrip.Pinch ? (tips[0].position + tips[1].position + tips[2].position) / 3f : palm.position;
+            Vector3 local = Quaternion.Inverse(model.rotation) * (anchor - model.position);
+            Quaternion rot = taskSpace.rotation * taskRot;
+            float k = MathUtil.Smooth01(hold);
+            Vector3 to = taskSpace.TransformPoint(taskPos) - rot * local;
+            model.SetPositionAndRotation(Vector3.Lerp(model.position, to, k), Quaternion.Slerp(model.rotation, rot, k));
+        }
 
         void UpdateFx(AbilityData data, float dt)
         {

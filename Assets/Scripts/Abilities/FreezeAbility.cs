@@ -11,7 +11,7 @@ namespace Abyssal
         {
             AudioManager.Play2D("freeze_cast");
             rig.cam.Shake(0.14f);
-            Vector3 hand = rig.viewModel.ToWorldView(rig.leftHand.Palm.position);
+            Vector3 hand = rig.viewModel.ToWorldView(rig.leftHand.palm.position);
             Vfx.Flash(hand + Forward * 0.5f, data.color, 4f, 9f, 0.3f);
             float reach = data.range;
             if (Physics.Raycast(Origin, Forward, out var wall, data.range, Layers.World, QueryTriggerInteraction.Ignore))

@@ -12,7 +12,8 @@ namespace Abyssal
         float leverT = 9f, reloadT;
         enum Phase { None, Raise, Insert, Lower }
         Phase phase;
-        bool ejected, closed, needsRack, stopRequested, opened;
+        bool ejected, closed, needsRack, stopRequested, opened, inserted;
+        static readonly Vector3 HandLoad = new Vector3(-30f, 40f, 50f);
 
         public override bool Busy => base.Busy || leverT < LeverEnd;
         const float LeverStart = 0.13f, LeverEnd = 0.74f;
@@ -29,7 +30,7 @@ namespace Abyssal
 
         protected override void StartReload()
         {
-            Reloading = true; phase = Phase.Raise; reloadT = 0f; stopRequested = false;
+            Reloading = true; phase = Phase.Raise; reloadT = 0f; stopRequested = inserted = false;
             needsRack = Mag == 0;
             nextFire = Time.time + 0.15f;
         }
@@ -90,25 +91,31 @@ namespace Abyssal
                     if (reloadT >= 0.22f) { phase = Phase.Insert; reloadT = 0f; }
                     break;
                 case Phase.Insert:
+                    var hand = rig.leftHand;
+                    // Sem a mão (poder em uso) o cartucho espera suspenso onde estava.
+                    if (!hand.Holding) reloadT -= dt;
                     float k = Mathf.Clamp01(reloadT / data.reloadTime);
-                    ReloadProgress = (Mag + k) / data.magazine;
-                    bool show = k < 0.8f;
-                    if (shell.gameObject.activeSelf != show) shell.gameObject.SetActive(show);
-                    float fly = MathUtil.Smooth01(k / 0.62f), push = MathUtil.Seg(k, 0.62f, 0.8f);
-                    Vector3 from = rig.leftHand.Palm.position, to = gate.position - gate.forward * 0.045f;
-                    shell.position = Vector3.Lerp(from, to, fly) + rig.cam.transform.up * Mathf.Sin(fly * Mathf.PI) * 0.06f + gate.forward * (0.07f * push);
-                    shell.rotation = Quaternion.Slerp(rig.leftHand.Palm.rotation, gate.rotation, fly);
+                    Quaternion gateRot = Quaternion.Inverse(model.rotation) * gate.rotation, hr = Seen("sl", HandLoad);
+                    Vector3 mouth = InModel(gate.position) - gateRot * Vector3.forward * 0.05f, bag = InModel(hand.Pouch);
+                    // Bolsa → boca do tubo → empurra com o polegar → volta para buscar o próximo.
+                    float fly = MathUtil.Seg(k, 0.06f, 0.5f), push = MathUtil.Seg(k, 0.52f, 0.74f), back = MathUtil.Seg(k, 0.78f, 1f);
+                    Vector3 at = Vector3.Lerp(bag, mouth, fly) + Vector3.up * Mathf.Sin(fly * Mathf.PI) * 0.03f + gateRot * Vector3.forward * (0.075f * push);
+                    Quaternion ar = Quaternion.Slerp(hr, gateRot, fly);
+                    bool last = Mag + 1 >= data.magazine || Reserve <= 1 || stopRequested;
+                    hand.Follow(model, Vector3.Lerp(at - ar * Vector3.forward * 0.02f, bag, back * (last ? 0.4f : 1f)), hr, HandGrip.Pinch);
+                    Carry(shell, at, ar, k > 0.02f && k < 0.72f);
                     // Executa uma única vez, no quadro em que o cartucho entra.
-                    float insertAt = data.reloadTime * 0.78f;
-                    if (reloadT >= insertAt && reloadT - dt < insertAt)
+                    float insertAt = data.reloadTime * 0.73f;
+                    if (reloadT >= insertAt && !inserted)
                     {
+                        inserted = true;
                         rig.inventory.LoadRounds(data.kind, 1);
                         AudioManager.Play2D("shotgun_insert");
                         kickPos.Kick(new Vector3(0f, 0.12f, 0.35f)); kickRot.Kick(new Vector3(-24f, 0f, 16f));
                     }
                     if (k >= 1f)
                     {
-                        reloadT = 0f;
+                        reloadT = 0f; inserted = false;
                         if (Mag >= data.magazine || Reserve <= 0 || stopRequested) { phase = Phase.Lower; shell.gameObject.SetActive(false); }
                     }
                     break;
@@ -116,14 +123,14 @@ namespace Abyssal
                     raise = 1f - MathUtil.Smooth01(reloadT / 0.16f);
                     if (reloadT >= 0.16f)
                     {
-                        Reloading = false; ReloadProgress = 0f; phase = Phase.None;
+                        Reloading = false; phase = Phase.None;
                         // Arma vazia precisa levar o primeiro cartucho à câmara.
                         if (needsRack) { leverT = LeverStart; ejected = true; closed = opened = false; nextFire = Time.time + (LeverEnd - LeverStart); }
                     }
                     break;
             }
-            off += new Vector3(-0.07f, 0.045f, -0.05f) * raise;
-            rot += new Vector3(-16f, -16f, 38f) * raise;
+            off += new Vector3(-0.05f, 0.04f, 0.06f) * raise;
+            rot += new Vector3(-20f, -45f, -30f) * raise;
         }
 
         public override void OnHolster() { shell.gameObject.SetActive(false); phase = Phase.None; base.OnHolster(); }
