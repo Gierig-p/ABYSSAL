@@ -1,0 +1,7 @@
+{
+    "name": "Abyssal.Editor",
+    "rootNamespace": "Abyssal.EditorTools",
+    "references": ["Abyssal", "Unity.InputSystem", "UnityEngine.UI", "Unity.AI.Navigation", "Unity.AI.Navigation.Editor", "Unity.RenderPipelines.Universal.Runtime", "Unity.RenderPipelines.Universal.Editor", "Unity.RenderPipelines.Core.Runtime", "Unity.RenderPipelines.Core.Editor"],
+    "includePlatforms": ["Editor"],
+    "autoReferenced": true
+}

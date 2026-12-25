@@ -1,0 +1,10 @@
+* text=auto
+*.cs text eol=lf
+*.shader text eol=lf
+*.hlsl text eol=lf
+*.unity -text
+*.asset -text
+*.prefab -text
+*.wav binary
+*.png binary
+*.blend binary
