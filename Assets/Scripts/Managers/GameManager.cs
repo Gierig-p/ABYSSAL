@@ -70,6 +70,8 @@ namespace Abyssal
             Load(s.level == 2 ? Level2 : Level1);
         }
 
+        public static int EnemiesIn(int level) => level == 1 ? 39 : 45;
+
         /// <summary>Seleção de fase: a segunda começa com um arsenal padrão se não houver progresso.</summary>
         public void StartLevel(int level)
         {

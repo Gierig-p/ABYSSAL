@@ -3,17 +3,25 @@ using UnityEngine.AI;
 
 namespace Abyssal
 {
-    /// <summary>Parado no posto, observando.</summary>
+    /// <summary>No posto: observa na direção que guarda. Se saiu de lá para investigar, volta.</summary>
     public class IdleState : EnemyState
     {
-        float nextTurn; Vector3 look;
+        float nextTurn; float turn;
         public IdleState(EnemyBrain b) : base(b) { }
-        protected override void Enter() { M.Stop(); A.Aim = 0f; A.Crouch = false; look = b.transform.position + b.transform.forward * 3f; nextTurn = Random.Range(2f, 6f); }
+        protected override void Enter() { M.Stop(); A.Aim = 0f; A.Crouch = false; turn = 0f; nextTurn = Random.Range(2f, 6f); }
         protected override void Tick(float dt)
         {
             if (S.Noticed) { b.Set(EnemyStateId.Alert); return; }
-            if (t > nextTurn) { nextTurn = t + Random.Range(2.5f, 7f); look = b.transform.position + Quaternion.Euler(0f, Random.Range(-70f, 70f), 0f) * b.transform.forward * 3f; if (Random.value < 0.4f) E.Voice("idle", 4f); }
-            M.Face(look, 0.2f);
+            if (b.Held || b.asleep || b.Suspicious()) return;
+            float away = Vector3.Distance(MathUtil.Flat(b.transform.position), MathUtil.Flat(b.Home));
+            if (away > 1.6f) b.Returning = true;
+            if (b.Returning)
+            {
+                if (away > 0.6f && t < 45f) { M.GoTo(b.Home, D.patrolSpeed); M.FaceMovement(); return; }
+                b.Returning = false; M.Stop(); if (away > 1.6f) b.Post();
+            }
+            if (t > nextTurn) { nextTurn = t + Random.Range(2.5f, 7f); turn = Random.Range(-28f, 28f); if (Random.value < 0.4f) E.Voice("idle", 4f); }
+            M.Face(b.transform.position + b.HomeRotation * Quaternion.Euler(0f, turn, 0f) * Vector3.forward * 3f, 0.2f);
         }
     }
 
@@ -25,6 +33,7 @@ namespace Abyssal
         protected override void Tick(float dt)
         {
             if (S.Noticed) { b.Set(EnemyStateId.Alert); return; }
+            if (b.Suspicious()) return;
             if (b.patrol == null || b.patrol.Length == 0) { b.Set(EnemyStateId.Idle); return; }
             var p = b.patrol[index % b.patrol.Length];
             if (Vector3.Distance(MathUtil.Flat(b.transform.position), MathUtil.Flat(p.position)) < 0.7f)
@@ -53,7 +62,7 @@ namespace Abyssal
             if (S.Noticed) { b.Set(EnemyStateId.Alert); return; }
             if (t < pause) { M.Face(goal, 0.6f); return; }
             A.AimPoint = goal + Vector3.up * 1.2f;
-            float sp = S.Alerted ? Mathf.Min(D.chaseSpeed, 3.6f) : Mathf.Min(D.chaseSpeed, 2.6f);
+            float sp = S.Alerted ? Mathf.Min(D.chaseSpeed, 3.6f) : Mathf.Min(D.chaseSpeed, b.NoiseRadius > 20f ? 3.4f : 2.2f);
             if (Vector3.Distance(b.transform.position, goal) > 1.1f && !(t > pause + 0.5f && M.Arrived(1f))) { M.GoTo(goal, sp); M.FaceMovement(); if (t < 14f) return; }
             // Chegou: olha em volta e tenta mais pontos antes de desistir.
             M.Stop(); searches++;
@@ -69,7 +78,7 @@ namespace Abyssal
     {
         float wait;
         public AlertState(EnemyBrain b) : base(b) { }
-        protected override void Enter() { M.Stop(); bool was = S.Alerted; b.Engage(true); wait = was ? 0.1f : D.reactionTime * Random.Range(0.8f, 1.3f); A.Aim = b.IsRanged ? 0.7f : 0.4f; A.Crouch = false; }
+        protected override void Enter() { M.Stop(); bool was = S.Alerted; b.Engage(true); wait = was ? 0.1f : Random.Range(0.2f, 0.45f); A.Aim = b.IsRanged ? 0.7f : 0.4f; A.Crouch = false; }
         protected override void Tick(float dt)
         {
             A.AimPoint = S.LastKnown + Vector3.up * 1.2f; M.Face(S.LastKnown);

@@ -22,6 +22,7 @@ namespace Abyssal
         public float Aim { get; set; }
         public Vector3 AimPoint { get; set; }
         public bool Crouch { get; set; }
+        public bool Asleep { get; set; }
         /// <summary>Tempo desde o início do ataque; negativo quando inativo.</summary>
         public float AttackTime { get; private set; } = 99f;
         public float AttackLength { get; private set; } = 1f;

@@ -14,7 +14,7 @@ namespace Abyssal
         public float turnSpeed = 540f;
         [Header("Percepção")]
         public float sightRange = 24f;
-        public float sightAngle = 120f;
+        public float sightAngle = 110f;
         [Tooltip("Tempo entre ver o jogador e reagir.")]
         public float reactionTime = 0.35f;
         public float loseSightTime = 5f;

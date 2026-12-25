@@ -41,7 +41,7 @@ namespace Abyssal
             AudioListener.volume = 0f;
             yield return null; yield return null;
             string m = AutoTestArgs.Mode;
-            IEnumerator run = m == "arena" ? Arena() : m == "level1" ? Level(1) : m == "level2" ? Level(2) : m == "menu" ? Menu() : m == "ending" ? Ending() : m == "items" ? Items() : m == "reload" ? Reload() : m == "blast" ? Blast() : m == "rifle" ? Rifle() : m == "tour1" ? Tour(1) : m == "tour2" ? Tour(2) : m == "tour0" || m == "touror" ? Tour(0) : Perf();
+            IEnumerator run = m == "arena" ? Arena() : m == "level1" ? Level(1) : m == "level2" ? Level(2) : m == "menu" ? Menu() : m == "ending" ? Ending() : m == "items" ? Items() : m == "reload" ? Reload() : m == "blast" ? Blast() : m == "rifle" ? Rifle() : m == "stealth" ? Stealth() : m == "tour1" ? Tour(1) : m == "tour2" ? Tour(2) : m == "tour0" || m == "touror" ? Tour(0) : Perf();
             yield return StartCoroutine(run);
             Finish();
         }
@@ -162,7 +162,7 @@ namespace Abyssal
             float rt = Time.realtimeSinceStartup; while ((SceneManager.GetActiveScene().name != scene || GameManager.I.Loading || LevelManager.I == null || !LevelManager.I.Ready) && Time.realtimeSinceStartup - rt < 60f) yield return null;
             float speed = float.Parse(AutoTestArgs.Get("-speed", "1"), System.Globalization.CultureInfo.InvariantCulture); TimeController.TestScale = speed;
             float limit = float.Parse(AutoTestArgs.Get("-limit", "900")); int deaths = 0; bool god = AutoTestArgs.Get("-god", "0") == "1";
-            var count = LevelManager.I.EnemyCount(); Check("total de inimigos da fase", count.total == (n == 1 ? 35 : 40), count.total.ToString());
+            var count = LevelManager.I.EnemyCount(); Check("total de inimigos da fase", count.total == GameManager.EnemiesIn(n), count.total.ToString()); Check("todos os inimigos já estão na fase ao carregar", Enemy.Active.Count == count.total, Enemy.Active.Count.ToString());
             float t0 = Time.time, nextShot = 0f, nextLog = 0f; string status = ""; sampling = speed <= 1.01f; int stuck = 0; float lastFlagT = Time.time; string lastObj = "";
             BotPlayer bot = null; GameManager gm = GameManager.I; bool finished = false; RunStats st = null;
             while (Time.time - t0 < limit)
@@ -203,7 +203,7 @@ namespace Abyssal
         {
             SaveSystem.NewGame(); string scene = n == 0 ? GameManager.Arena : n == 1 ? GameManager.Level1 : GameManager.Level2; if (n > 0) GameManager.I.StartLevel(n); else GameManager.I.Load(scene);
             float rt = Time.realtimeSinceStartup; while ((SceneManager.GetActiveScene().name != scene || GameManager.I.Loading || LevelManager.I == null || !LevelManager.I.Ready) && Time.realtimeSinceStartup - rt < 60f) yield return null;
-            GameInput.Bot.active = true; PlayerRig.I.vitals.Invulnerable = true; foreach (var z in FindObjectsByType<EncounterZone>(FindObjectsSortMode.None)) z.enabled = false;
+            GameInput.Bot.active = true; PlayerRig.I.vitals.Invulnerable = true; if (AutoTestArgs.Get("-enemies", "0") == "0") foreach (var e in Enemy.Active.ToArray()) e.gameObject.SetActive(false);
             var pts = new List<Transform>(); foreach (var t in FindObjectsByType<Transform>(FindObjectsSortMode.None)) if (t.name.StartsWith("Tour_")) pts.Add(t); pts.Sort((x, y) => string.CompareOrdinal(x.name, y.name)); int from = int.Parse(AutoTestArgs.Get("-from", "0")), to = int.Parse(AutoTestArgs.Get("-to", "999"));
             for (int i = from; i < pts.Count && i <= to; i++) { PlayerRig.I.Teleport(pts[i].position, pts[i].eulerAngles.y); yield return new WaitForSeconds(0.9f); frames.Clear(); sampling = true; yield return new WaitForSeconds(0.5f); sampling = false; FrameReport(pts[i].name, out _, out _); yield return Shot(pts[i].name); }
             Check("pontos fotografados", pts.Count > 0, pts.Count.ToString());
@@ -230,6 +230,33 @@ namespace Abyssal
         {
             SaveSystem.Current.previousStats = new RunStats { time = 730f, kills = 75, headshots = 31, shots = 160, hits = 108, powersUsed = 22, secrets = 4, deaths = 1 };
             GameManager.I.Load(GameManager.EndingScene); yield return new WaitForSeconds(2f); for (int i = 0; i < 6; i++) { yield return Shot("final"); yield return new WaitForSeconds(4.6f); } yield return new WaitForSeconds(4f); yield return Shot("final_tela"); Check("cena final", SceneManager.GetActiveScene().name == GameManager.EndingScene);
+        }
+
+        /// <summary>Percepção: cone de visão, tempo até notar, audição, grito, sono e volta ao posto.</summary>
+        IEnumerator Stealth()
+        {
+            yield return LoadGame(GameManager.Arena); Clear(); yield return null; GameInput.Bot.active = true; var p = PlayerRig.I; p.vitals.Invulnerable = true; var start = LevelManager.I.playerStart; Vector3 fwd = start.forward, right = start.right, at = start.position;
+            Enemy Put(EnemyKind k, Vector3 pos, Vector3 look, bool sleep = false) { var e = Spawn(k, pos); e.transform.rotation = Quaternion.LookRotation(look); e.brain.Post(); e.brain.asleep = sleep; return e; }
+            IEnumerator Reset(Vector3 pos) { foreach (var e in Enemy.Active.ToArray()) Destroy(e.gameObject); GameInput.Bot.move = Vector2.zero; GameInput.Bot.crouch = GameInput.Bot.run = false; p.Teleport(pos, start.eulerAngles.y); yield return new WaitForSeconds(0.35f); }
+            float saw = -1f; IEnumerator Watch(Enemy e, float max) { saw = -1f; float t0 = Time.time; while (Time.time - t0 < max) { if (e.brain.Senses.Alerted) { saw = Time.time - t0; yield break; } yield return null; } }
+            // Tempo até notar, em pé e agachado, parado na frente.
+            float near = 0f, far = 0f, low = 0f; Vector3 clear = at + fwd * 17f; for (int i = -8; i <= 8; i++) { Vector3 c = at + fwd * 17f + right * i; if (NavMesh.SamplePosition(c, out var nh, 0.4f, NavMesh.AllAreas) && !Physics.Linecast(nh.position + Vector3.up * 1.6f, p.ChestPosition, Layers.Sight) && !Physics.Linecast(nh.position + Vector3.up * 1.6f, at + Vector3.up * 0.3f, Layers.Sight)) { clear = nh.position; break; } } Info("posto distante a " + Vector3.Distance(clear, at).ToString("0") + " m");
+            for (int i = 0; i < 3; i++) { yield return Reset(at); var e = Put(EnemyKind.Deformado, at + fwd * 5f, -fwd); yield return Watch(e, 5f); near += saw < 0f ? 9f : saw; yield return Reset(at); e = Put(EnemyKind.Atirador, clear, -fwd); e.transform.rotation = Quaternion.LookRotation(MathUtil.Flat(at - clear)); e.brain.Post(); yield return Watch(e, 7f); far += saw < 0f ? 9f : saw; yield return Reset(at); GameInput.Bot.crouch = true; yield return new WaitForSeconds(0.4f); e = Put(EnemyKind.Deformado, at + fwd * 5f, -fwd); yield return Watch(e, 5f); low += saw < 0f ? 9f : saw; }
+            near /= 3f; far /= 3f; low /= 3f; Check("de perto percebe em cerca de meio segundo", near > 0.3f && near < 1f, near.ToString("0.00") + " s"); Check("de longe demora mais", far > near + 0.4f && far < 3.5f, far.ToString("0.00") + " s"); Check("agachado demora mais para ser notado", low > near * 1.3f, low.ToString("0.00") + " s");
+            // De costas.
+            yield return Reset(at); var g = Put(EnemyKind.Atirador, at + fwd * 6f, fwd); GameInput.Bot.crouch = true; float side = 1f, tw = Time.time; while (Time.time - tw < 7f) { if (Vector3.Dot(p.transform.position - at, right) * side > 3f) side = -side; GameInput.Bot.move = new Vector2(side, 0f); yield return null; } Check("passar agachado pelas costas não é notado", !g.brain.Senses.Alerted && g.brain.State == EnemyStateId.Idle, g.brain.State.ToString()); yield return Shot("costas");
+            yield return Reset(at); g = Put(EnemyKind.Atirador, at + fwd * 6f, fwd); p.cam.SetLook(start.eulerAngles.y, 0f); GameInput.Bot.move = Vector2.up; GameInput.Bot.run = true; yield return Until(() => g.brain.State != EnemyStateId.Idle, 2f); GameInput.Bot.move = Vector2.zero; GameInput.Bot.run = false; Check("correr atrás dele é ouvido", g.brain.State != EnemyStateId.Idle, g.brain.State.ToString());
+            // Tiro: vai até o som, sem saber a posição exata; depois volta ao posto.
+            yield return Reset(at); g = Put(EnemyKind.Deformado, at + fwd * 14f, fwd); Vector3 home = g.transform.position; yield return new WaitForSeconds(0.3f); yield return AimAt(p.EyePosition - fwd * 5f); yield return Click(); yield return new WaitForSeconds(0.15f); float err = Vector3.Distance(g.brain.NoisePoint, p.transform.position); Check("tiro faz investigar o som", g.brain.State == EnemyStateId.Investigate && !g.brain.Senses.Alerted, g.brain.State + ", erro " + err.ToString("0.0") + " m");
+            p.vitals.Invulnerable = true; p.Teleport(at + Vector3.up * 0.1f - fwd * 0.5f, start.eulerAngles.y); foreach (var e in new[] { g }) { e.brain.Senses.Alerted = false; } p.Teleport(at + new Vector3(0f, 60f, 0f), 0f); p.motor.enabled = false; yield return Until(() => g.brain.State == EnemyStateId.Idle && !g.brain.Returning && Vector3.Distance(g.transform.position, home) < 1.7f && Time.time > 0f, 60f); yield return new WaitForSeconds(0.5f); Check("sem achar ninguém volta ao posto", Vector3.Distance(g.transform.position, home) < 1.8f, Vector3.Distance(g.transform.position, home).ToString("0.0") + " m, " + g.brain.State); p.motor.enabled = true;
+            // Grito alcança só quem está perto.
+            yield return Reset(at); var a = Put(EnemyKind.Deformado, at + fwd * 6f, -fwd); var n1 = Put(EnemyKind.Deformado, at + fwd * 11f, fwd); var n2 = Put(EnemyKind.Deformado, at + fwd * 21f, fwd); yield return Watch(a, 4f); yield return new WaitForSeconds(0.3f); bool instant = n1.brain.Senses.Alerted; yield return new WaitForSeconds(1.4f); Check("grito chega com atraso a quem está perto", n1.brain.Senses.Alerted, "na hora: " + instant + ", distância " + Vector3.Distance(a.transform.position, n1.transform.position).ToString("0")); Check("grito não alcança quem está longe", !n2.brain.Senses.Alerted);
+            // Cão dormindo.
+            yield return Reset(at); g = Put(EnemyKind.Cao, at + fwd * 3.4f, right, true); yield return new WaitForSeconds(0.6f); yield return AimAt(g.transform.position + Vector3.up * 0.3f); yield return Shot("cao_dormindo"); yield return new WaitForSeconds(2f); Check("cão dormindo não vê o jogador parado à frente", g.brain.asleep && !g.brain.Senses.Alerted); GameInput.Bot.move = Vector2.right; GameInput.Bot.run = true; yield return Until(() => !g.brain.asleep, 2f); GameInput.Bot.move = Vector2.zero; GameInput.Bot.run = false; Check("barulho perto acorda o cão", !g.brain.asleep); yield return new WaitForSeconds(0.25f); yield return Shot("cao_acordando");
+            // Preso em sala trancada.
+            yield return Reset(at); g = Put(EnemyKind.Deformado, at + fwd * 6f, -fwd); g.brain.Held = true; yield return AimAt(p.EyePosition - fwd * 5f); yield return Click(); yield return new WaitForSeconds(1.5f); bool still = !g.brain.Senses.Alerted && g.brain.State == EnemyStateId.Idle; g.brain.Release(); yield return null; Check("defesa: espera trancado e sai no alarme", still && g.brain.State == EnemyStateId.Chase, g.brain.State.ToString());
+            // Salvamento antigo.
+            var old = new SaveData { version = 1, level = 2, checkpoint = "galeria", highestLevel = 2, hasRun = true, inventory = new InventoryState { hasShotgun = true, hasFreeze = true, revolverReserve = 31, medkits = 2 } }; old.consumed.Add("Level02_e10"); SaveSystem.Migrate(old); Check("salvamento antigo volta ao início do setor com tudo", old.version == 2 && old.level == 2 && old.checkpoint == "" && old.consumed.Count == 0 && old.inventory.revolverReserve == 31 && old.levelStart.hasFreeze && old.levelStart.medkits == 2);
         }
 
         /// <summary>Fuzil: dano em cada inimigo, atravessar corpos, troca de arma e ferrolho com a outra mão livre.</summary>

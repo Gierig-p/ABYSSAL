@@ -229,6 +229,7 @@ namespace Abyssal
         public void Voice(string kind, float cooldown, bool force = false)
         {
             if (!force && Time.time - lastVoice < cooldown) return;
+            if (PlayerRig.I != null && Vector3.Distance(transform.position, PlayerRig.I.transform.position) > 45f) return;
             lastVoice = Time.time;
             string prefix = data.kind == EnemyKind.Inchado ? "bloater_" : data.kind == EnemyKind.Cao ? "dog_" : data.kind == EnemyKind.Executor ? "brute_" : data.kind == EnemyKind.Atirador ? "gunner_" : "mutant_";
             AudioManager.Play(prefix + kind, HeadPosition, 1f, 1f, force ? null : head);

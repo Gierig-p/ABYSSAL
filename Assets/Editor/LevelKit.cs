@@ -193,7 +193,7 @@ namespace Abyssal.EditorTools
             var g = new GameObject("Porta " + a.name + " - " + b.name); g.transform.SetParent(props); g.transform.SetPositionAndRotation(c, Quaternion.LookRotation(flip ? Nrm(s) : -Nrm(s)));
             var fr = Inst("door_frame", g.transform); var d = g.AddComponent<Door>(); var la = Inst("door_leaf", g.transform); la.transform.localPosition = new Vector3(-.55f, 0f, 0f); var lb = Inst("door_leaf", g.transform); lb.transform.localPosition = new Vector3(.55f, 0f, 0f); lb.transform.localRotation = Quaternion.Euler(0f, 180f, 0f);
             foreach (var l in new[] { la, lb }) { l.AddComponent<NavMeshModifier>().ignoreFromBuild = true; Static(l, false); }
-            d.leafA = la.transform; d.leafB = lb.transform; d.requiredFlag = flag; d.lockedMessage = msg; d.faulty = faulty; d.oneWay = oneWay; d.id = scene + "_porta" + ids++; var lamp = ModelLib.Find(fr.transform, "Mv_Lamp"); d.lamp = lamp.GetComponent<Renderer>(); Static(lamp.gameObject, false);
+            d.leafA = la.transform; d.leafB = lb.transform; d.requiredFlag = flag; d.lockedMessage = msg; d.faulty = faulty; d.oneWay = oneWay; d.id = Id("porta", d.transform.position); var lamp = ModelLib.Find(fr.transform, "Mv_Lamp"); d.lamp = lamp.GetComponent<Renderer>(); Static(lamp.gameObject, false);
             var ob = g.AddComponent<NavMeshObstacle>(); ob.shape = NavMeshObstacleShape.Box; ob.center = Vector3.up * 1.2f; ob.size = new Vector3(2.3f, 2.4f, .3f); ob.carving = true; ob.enabled = false; d.obstacle = ob; return d;
         }
 
@@ -307,7 +307,7 @@ namespace Abyssal.EditorTools
         }
         public Destructible MakeBreakable(GameObject g, GameObject reveal, float health, bool blocks, bool electric = false)
         {
-            Static(g, false); var d = g.AddComponent<Destructible>(); d.health = health; d.reveal = reveal; d.electric = electric; d.id = scene + "_q" + ids++; var t = g.GetComponent<SurfaceTag>(); d.debris = t != null ? t.kind : SurfaceKind.Metal;
+            Static(g, false); var d = g.AddComponent<Destructible>(); d.health = health; d.reveal = reveal; d.electric = electric; d.id = Id("q", g.transform.position); var t = g.GetComponent<SurfaceTag>(); d.debris = t != null ? t.kind : SurfaceKind.Metal;
             if (g.GetComponent<Collider>() == null) { var b = g.AddComponent<BoxCollider>(); var bb = g.GetComponent<MeshFilter>().sharedMesh.bounds; b.center = bb.center; b.size = bb.size; }
             var nm = g.GetComponent<NavMeshModifier>(); if (nm == null) nm = g.AddComponent<NavMeshModifier>(); nm.overrideArea = false; nm.ignoreFromBuild = true; var bb2 = g.GetComponent<MeshFilter>().sharedMesh.bounds; var o = g.AddComponent<NavMeshObstacle>(); o.center = bb2.center; o.size = bb2.size; o.carving = true; return d;
         }
@@ -389,7 +389,7 @@ namespace Abyssal.EditorTools
         public Vector3 Floor(float x, float z, float up = 0f) { var r = At(x, z); return new Vector3(x, (r != null ? r.y : 0f) + up, z); }
         public Pickup Item(ItemKind k, float x, float z, float up = 0f, string flag = "", int amount = -1, float yaw = float.NaN)
         {
-            var ga = Resources.Load<GameAssets>("GameAssets"); var g = (GameObject)PrefabUtility.InstantiatePrefab(ga.items[(int)k].prefab); g.transform.SetParent(actors); g.transform.SetPositionAndRotation(Floor(x, z, up + .01f), Quaternion.Euler(0f, float.IsNaN(yaw) ? Rnd(0, 360) : yaw, 0f)); var p = g.GetComponent<Pickup>(); p.id = scene + "_i" + ids++; p.setFlag = flag; if (amount > 0) p.amount = amount; return p;
+            var ga = Resources.Load<GameAssets>("GameAssets"); var g = (GameObject)PrefabUtility.InstantiatePrefab(ga.items[(int)k].prefab); g.transform.SetParent(actors); g.transform.SetPositionAndRotation(Floor(x, z, up + .01f), Quaternion.Euler(0f, float.IsNaN(yaw) ? Rnd(0, 360) : yaw, 0f)); var p = g.GetComponent<Pickup>(); p.id = Id("i", g.transform.position); p.setFlag = flag; if (amount > 0) p.amount = amount; return p;
         }
         public BoxCollider Trigger(string name, float x0, float z0, float x1, float z1, float y0 = -1f, float y1 = 4f, int layer = 2)
         { var g = new GameObject(name) { layer = layer }; g.transform.SetParent(logic); g.transform.position = new Vector3((x0 + x1) * .5f, (y0 + y1) * .5f, (z0 + z1) * .5f); var b = g.AddComponent<BoxCollider>(); b.isTrigger = true; b.size = new Vector3(x1 - x0, y1 - y0, z1 - z0); return b; }
@@ -399,14 +399,35 @@ namespace Abyssal.EditorTools
         public Enemy E(EncounterZone z, EncounterZone.Wave w, EnemyKind k, float x, float z2, float yaw = 180f, float up = 0f, bool alert = false, params (float x, float z)[] patrol)
         {
             var ga = Resources.Load<GameAssets>("GameAssets"); var g = (GameObject)PrefabUtility.InstantiatePrefab(ga.enemyPrefabs[(int)k]); g.transform.SetParent(z.transform); g.transform.SetPositionAndRotation(Floor(x, z2, up), Quaternion.Euler(0f, yaw, 0f));
-            var e = g.GetComponent<Enemy>(); e.id = scene + "_e" + ids++; g.name = e.data.displayName + " " + e.id; e.brain.startAlerted = alert || z.waves.IndexOf(w) > 0; w.enemies.Add(e);
+            var e = g.GetComponent<Enemy>(); int n = 0; foreach (var o in z.All) n++; e.id = scene + "_" + z.name.Replace("Encontro ", "") + "_" + n; g.name = e.data.displayName + " " + e.id; e.brain.startAlerted = alert; w.enemies.Add(e);
             if (patrol.Length > 0) { e.brain.patrol = new Transform[patrol.Length]; for (int i = 0; i < patrol.Length; i++) { var t = new GameObject("Ronda").transform; t.SetParent(z.transform); t.position = Floor(patrol[i].x, patrol[i].z, up); e.brain.patrol[i] = t; } }
             return e;
         }
         public void Start(float x, float z, float yaw) { var t = new GameObject("Inicio").transform; t.SetParent(logic); t.SetPositionAndRotation(Floor(x, z, .02f), Quaternion.Euler(0f, yaw, 0f)); Lm.playerStart = t; }
+        /// <summary>Cão dormindo no posto.</summary>
+        public Enemy Sleep(Enemy e) { e.brain.asleep = true; return e; }
+        readonly List<(EncounterZone z, Vector3 p)> entries = new List<(EncounterZone, Vector3)>();
+        /// <summary>Por onde o jogador entra na área: ninguém pode estar encarando este ponto.</summary>
+        public void Entry(EncounterZone z, float x, float zz, float up = 0f) => entries.Add((z, Floor(x, zz, up)));
+        readonly HashSet<string> usedIds = new HashSet<string>();
+        /// <summary>Identificador fixo pela posição: acrescentar objetos não invalida salvamentos.</summary>
+        string Id(string kind, Vector3 p) { string id = scene + "_" + kind + "_" + Mathf.RoundToInt(p.x * 10f) + "_" + Mathf.RoundToInt(p.y * 10f) + "_" + Mathf.RoundToInt(p.z * 10f); if (!usedIds.Add(id)) problems.Add("identificador repetido " + id); return id; }
+        /// <summary>Ninguém encara a entrada, ninguém nasce colado em outro nem ao lado de um ponto de retorno.</summary>
+        void Posts()
+        {
+            Physics.SyncTransforms(); var all = Object.FindObjectsByType<Enemy>(FindObjectsInactive.Include, FindObjectsSortMode.None); int seen = 0;
+            foreach (var (z, p) in entries) foreach (var e in z.All)
+            {
+                seen++; if (e.brain.asleep) continue; Vector3 eye = e.HeadPosition, to = p + Vector3.up * 1.3f - eye;
+                if (to.magnitude < e.data.sightRange && Vector3.Angle(e.transform.forward, new Vector3(to.x, 0f, to.z)) < e.data.sightAngle * .5f && !Physics.Linecast(eye, p + Vector3.up * 1.3f, Layers.Sight, QueryTriggerInteraction.Ignore)) problems.Add(e.name + " encara a entrada " + p.ToString("0.0"));
+            }
+            for (int i = 0; i < all.Length; i++) for (int j = i + 1; j < all.Length; j++) if (Vector3.Distance(all[i].transform.position, all[j].transform.position) < 1.2f) problems.Add(all[i].name + " colado em " + all[j].name);
+            foreach (var z in Object.FindObjectsByType<EncounterZone>(FindObjectsSortMode.None)) if (z.requiredFlag == "") foreach (var e in z.All) foreach (var c in Object.FindObjectsByType<Checkpoint>(FindObjectsSortMode.None)) if (c.waitFor != z && Checkpoint.Beside(e.transform.position, c.spawn.position)) problems.Add(e.name + " perto demais do retorno " + c.id);
+            Debug.Log("[KIT] postos verificados " + seen + ", inimigos " + all.Length);
+        }
         public Checkpoint Save(string id, float x0, float z0, float x1, float z1, float sx, float sz, float yaw, EncounterZone wait = null)
         { var r = At(sx, sz); var b = Trigger("Checkpoint " + id, x0, z0, x1, z1, r.y - 1f, r.y + 3f); var c = b.gameObject.AddComponent<Checkpoint>(); c.id = id; var s = new GameObject("Retorno").transform; s.SetParent(b.transform); s.SetPositionAndRotation(Floor(sx, sz, .02f), Quaternion.Euler(0f, yaw, 0f)); c.spawn = s; c.waitFor = wait; return c; }
-        public void Secret(float x0, float z0, float x1, float z1) { var b = Trigger("Segredo", x0, z0, x1, z1, At((x0 + x1) / 2, (z0 + z1) / 2).y - .5f, At((x0 + x1) / 2, (z0 + z1) / 2).y + 2.5f); b.gameObject.AddComponent<SecretArea>().id = scene + "_s" + ids++; Lm.totalSecrets++; }
+        public void Secret(float x0, float z0, float x1, float z1) { var b = Trigger("Segredo", x0, z0, x1, z1, At((x0 + x1) / 2, (z0 + z1) / 2).y - .5f, At((x0 + x1) / 2, (z0 + z1) / 2).y + 2.5f); b.gameObject.AddComponent<SecretArea>().id = Id("s", b.transform.position); Lm.totalSecrets++; }
         public InteractSwitch Switch(GameObject g, string flag, string need, string prompt, string locked, string notice, string sound = "lever_big")
         {
             var s = g.AddComponent<InteractSwitch>(); s.flag = flag; s.requiredFlag = need; s.prompt = prompt; s.lockedPrompt = locked; s.doneNotice = notice; s.sound = sound; var h = ModelLib.Find(g.transform, "Mv_Handle"); s.handle = h; var lamp = ModelLib.Find(g.transform, "Mv_Lamp"); if (lamp != null) { s.lamp = lamp.GetComponent<Renderer>(); Static(lamp.gameObject, false); } if (h != null) Static(h.gameObject, false);
@@ -489,7 +510,7 @@ namespace Abyssal.EditorTools
             if (nav)
             {
                 var sf = new GameObject("Navegacao").AddComponent<NavMeshSurface>(); sf.transform.SetParent(root); sf.collectObjects = CollectObjects.All; sf.useGeometry = NavMeshCollectGeometry.PhysicsColliders; sf.layerMask = 1 << 0; Physics.SyncTransforms(); sf.BuildNavMesh(); string np = dir + "/" + scene + "_Nav.asset"; AssetDatabase.DeleteAsset(np); if (sf.navMeshData == null) problems.Add("NavMesh vazio"); else AssetDatabase.CreateAsset(sf.navMeshData, np);
-                Validate(); Clearance(); Covers();
+                Validate(); Clearance(); Posts(); Covers();
             }
             string sp = "Assets/Scenes/" + scene + ".unity"; EditorSceneManager.SaveScene(EditorSceneManager.GetActiveScene(), sp);
             if (occlusion) { StaticOcclusionCulling.smallestOccluder = 2.5f; StaticOcclusionCulling.smallestHole = .3f; StaticOcclusionCulling.backfaceThreshold = 100f; if (!StaticOcclusionCulling.Compute()) problems.Add("oclusão falhou"); EditorSceneManager.SaveScene(EditorSceneManager.GetActiveScene(), sp); }

@@ -10,7 +10,7 @@ namespace Abyssal
         /// <summary>0 a 1: corpo abaixado carregando o salto.</summary>
         public float Charge { get; set; }
         public float Recover { get; set; }
-        float chargeK, leapK;
+        float chargeK, leapK, sleepK;
 
         static void Rot(Transform t, float x, float y = 0f, float z = 0f) => t.localRotation *= Quaternion.Euler(x, y, z);
 
@@ -28,6 +28,16 @@ namespace Abyssal
                 Rot(root, Mathf.Sin(t * 0.6f) * 20f, 0f, 24f + Mathf.Sin(t * 0.5f) * 30f);
                 for (int i = 0; i < 4; i++) { Rot(legUpper[i], Mathf.Sin(t * 1.9f + i * 1.7f) * 46f); Rot(legLower[i], 30f + Mathf.Sin(t * 2.3f + i) * 28f); }
                 Rot(neck, -14f, Mathf.Sin(t) * 24f); Rot(jaw, 26f + Mathf.Sin(t * 4f) * 10f);
+                return;
+            }
+            sleepK = Asleep && age < 0.5f ? 1f : MathUtil.Damp(sleepK, Asleep ? 1f : 0f, 5f, dt);
+            if (sleepK > 0.01f)
+            {
+                // Deitado, com a cabeça no chão e respiração lenta.
+                float slow = Mathf.Sin(age * 1.7f + seed), k = MathUtil.Smooth01(sleepK);
+                root.localPosition = rootRest + new Vector3(0f, (-0.46f + slow * 0.008f) * k, 0f);
+                Rot(root, 0f, 0f, 14f * k); Rot(chest, slow * 1.6f * k, 12f * k); Rot(neck, 50f * k, 30f * k); Rot(head, -26f * k, 10f * k, 8f * k); Rot(jaw, 4f * k); Rot(tail, 52f * k, 40f * k);
+                for (int i = 0; i < 4; i++) { bool fr = i < 2; Rot(legUpper[i], (fr ? 52f : -58f) * k, 0f, (i % 2 == 0 ? -10f : 10f) * k); Rot(legLower[i], (fr ? -142f : 146f) * k); }
                 return;
             }
             float bound = Mathf.Sin(phase);

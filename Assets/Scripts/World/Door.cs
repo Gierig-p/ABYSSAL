@@ -81,7 +81,7 @@ namespace Abyssal
         bool Someone()
         {
             if (PlayerRig.I != null && Near(PlayerRig.I.transform.position)) return true;
-            foreach (var e in Enemy.Active) if (e.Alive && e.brain.State != EnemyStateId.Idle && Near(e.transform.position)) return true;
+            foreach (var e in Enemy.Active) if (e.Alive && !e.brain.Posted && Near(e.transform.position)) return true;
             return false;
         }
         bool Near(Vector3 p) { Vector3 d = p - transform.position; return Mathf.Abs(d.y) < 2.2f && d.x * d.x + d.z * d.z < range * range; }

@@ -34,6 +34,19 @@ namespace Abyssal
         [Tooltip("Já entra em cena sabendo que o jogador está por perto.")]
         public bool startAlerted;
 
+        [Tooltip("Dormindo: não enxerga e só acorda com barulho, dor ou grito.")]
+        public bool asleep;
+
+        /// <summary>Esperando numa sala trancada: não reage a nada até ser liberado.</summary>
+        public bool Held { get; set; }
+        /// <summary>Parado no próprio posto (não abre portas).</summary>
+        public bool Posted => State == EnemyStateId.Idle && !Returning;
+        public bool Returning { get; set; }
+        public Quaternion HomeRotation { get; private set; }
+        /// <summary>Intensidade do último ruído: tiros fazem correr, passos fazem andar.</summary>
+        public float NoiseRadius { get; private set; }
+        float peak;
+
         public Enemy Enemy { get; private set; }
         public EnemySenses Senses { get; private set; }
         public EnemyGun Gun { get; private set; }
@@ -53,7 +66,7 @@ namespace Abyssal
         void Awake()
         {
             Enemy = GetComponent<Enemy>(); Senses = GetComponent<EnemySenses>(); Gun = GetComponent<EnemyGun>();
-            Home = transform.position;
+            Home = transform.position; HomeRotation = transform.rotation;
             states = new Dictionary<EnemyStateId, EnemyState>
             {
                 { EnemyStateId.Idle, new IdleState(this) }, { EnemyStateId.Patrol, new PatrolState(this) },
@@ -83,6 +96,8 @@ namespace Abyssal
         public void Set(EnemyStateId s)
         {
             current?.Exit();
+            if (s != EnemyStateId.Idle) asleep = false;
+            Returning = false;
             if (s != EnemyStateId.Attack) CombatDirector.Release(this);
             State = s; current = states[s]; current.Begin();
         }
@@ -90,6 +105,7 @@ namespace Abyssal
         void Update()
         {
             if (!Enemy.Alive || current == null) return;
+            Enemy.animator.Asleep = asleep;
             // Efeitos de poder: Congelado > Levitando > Atordoado.
             EnemyStateId? forced = Enemy.Frozen ? EnemyStateId.Frozen : Enemy.move.Levitating ? EnemyStateId.Levitating : Enemy.Stunned ? EnemyStateId.Stunned : (EnemyStateId?)null;
             if (forced.HasValue) { if (State != forced.Value) Set(forced.Value); }
@@ -107,6 +123,28 @@ namespace Abyssal
                 Enemy.move.agent.obstacleAvoidanceType = Senses.DistanceToPlayer < 22f ? ObstacleAvoidanceType.MedQualityObstacleAvoidance : ObstacleAvoidanceType.NoObstacleAvoidance;
         }
 
+        /// <summary>Posiciona o inimigo no lugar onde está agora (usado pelos testes).</summary>
+        public void Post() { Home = transform.position; HomeRotation = transform.rotation; }
+
+        /// <summary>A sala foi destrancada: sai para o combate sabendo onde o alarme tocou.</summary>
+        public void Release()
+        {
+            Held = false; if (!Enemy.Alive) return;
+            Senses.Alerted = true; Enemy.Voice("alert", 0f);
+            if (PlayerRig.I != null) Senses.Inform(PlayerRig.I.transform.position);
+            if (!Enemy.Incapacitated) Set(EnemyStateId.Chase);
+        }
+
+        /// <summary>Viu algo de relance: para, encara e, se perder de vista, vai conferir.</summary>
+        public bool Suspicious()
+        {
+            if (Senses.SeesPlayer && Senses.Awareness > 0.35f) { peak = Mathf.Max(peak, Senses.Awareness); Enemy.move.Stop(); Enemy.move.Face(Senses.Glimpse, 0.4f); return true; }
+            if (Senses.SeesPlayer) return false;
+            bool check = peak > 0.55f; peak = 0f;
+            if (check) { NoisePoint = Senses.Glimpse; NoiseRadius = 5f; Set(EnemyStateId.Investigate); }
+            return check;
+        }
+
         void Rouse() { Senses.Alerted = true; if (PlayerRig.I != null) Senses.Inform(Senses.SeesPlayer ? PlayerRig.I.transform.position : Senses.LastKnown == Vector3.zero ? PlayerRig.I.transform.position : Senses.LastKnown); }
 
         /// <summary>Entra em combate e avisa o esquadrão, com atraso para não reagirem em uníssono.</summary>
@@ -116,10 +154,13 @@ namespace Abyssal
             if (!shout) return;
             foreach (var o in all)
             {
-                if (o == this || !o.Enemy.Alive || o.Senses.Alerted) continue;
+                if (o == this || !o.Enemy.Alive || o.Held || o.Senses.Alerted) continue;
                 bool same = squad != "" && o.squad == squad;
-                if (Vector3.Distance(o.transform.position, transform.position) < (same ? 20f : 9f) && Mathf.Abs(o.transform.position.y - transform.position.y) < 5f)
-                    o.StartCoroutine(o.HearShout(Senses.LastKnown, Random.Range(0.35f, 1.3f)));
+                // O grito só alcança quem está por perto; paredes o abafam pela metade.
+                float reach = same ? 12f : 8f, d = Vector3.Distance(o.transform.position, transform.position);
+                if (d > reach || (d > reach * 0.5f && Muffled(Enemy.HeadPosition, o.Enemy.HeadPosition))) continue;
+                Vector2 e = Random.insideUnitCircle * 1.5f;
+                o.StartCoroutine(o.HearShout(Senses.LastKnown + new Vector3(e.x, 0f, e.y), Random.Range(0.45f, 1.5f)));
             }
         }
 
@@ -131,24 +172,32 @@ namespace Abyssal
             Set(EnemyStateId.Chase);
         }
 
+        static bool Muffled(Vector3 a, Vector3 b) => Physics.Linecast(a, b, Layers.World, QueryTriggerInteraction.Ignore);
+
         void OnNoise(Vector3 pos, float radius, bool player)
         {
-            if (!player || !Enemy.Alive || Enemy.Incapacitated) return;
-            float d = Vector3.Distance(pos, transform.position), r = radius * Enemy.data.hearingMultiplier;
+            if (!player || Held || !Enemy.Alive || Enemy.Incapacitated) return;
+            float d = Vector3.Distance(pos, transform.position), r = radius * Enemy.data.hearingMultiplier * (asleep ? 0.8f : 1f);
             if (d > r) return;
             // Paredes abafam o som.
-            if (d > r * 0.55f && Physics.Linecast(pos + Vector3.up, Enemy.HeadPosition, Layers.World, QueryTriggerInteraction.Ignore)) return;
+            if (d > r * 0.42f && Muffled(pos + Vector3.up, Enemy.HeadPosition)) return;
             float err = Mathf.Lerp(0.3f, 4f, d / r);
             Vector2 e = Random.insideUnitCircle * err;
-            NoisePoint = pos + new Vector3(e.x, 0f, e.y);
+            NoisePoint = pos + new Vector3(e.x, 0f, e.y); NoiseRadius = radius;
+            if (asleep) Enemy.Voice("alert", 0f);
             if (Senses.Alerted) { if (!Senses.SeesPlayer) Senses.Hint(NoisePoint); if (State == EnemyStateId.Investigate) Set(EnemyStateId.Investigate); return; }
             if (State == EnemyStateId.Idle || State == EnemyStateId.Patrol || (State == EnemyStateId.Investigate && radius > 12f)) Set(EnemyStateId.Investigate);
         }
 
         public void OnHurt(in DamageInfo info, bool pain)
         {
-            bool was = Senses.Alerted;
-            if (info.fromPlayer && PlayerRig.I != null) Senses.Inform(PlayerRig.I.transform.position);
+            bool was = Senses.Alerted; Held = false;
+            if (info.fromPlayer && PlayerRig.I != null)
+            {
+                // A dor diz de onde veio o tiro, com menos precisão quanto mais longe.
+                Vector2 e = Senses.SeesPlayer ? Vector2.zero : Random.insideUnitCircle * Senses.DistanceToPlayer * 0.12f;
+                Senses.Inform(PlayerRig.I.transform.position + new Vector3(e.x, 0f, e.y));
+            }
             Engage(!was);
             if (!was && !Enemy.Incapacitated) Set(EnemyStateId.Chase);
             if (!pain) return;

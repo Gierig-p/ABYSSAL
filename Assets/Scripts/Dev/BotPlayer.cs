@@ -11,7 +11,7 @@ namespace Abyssal
     public class BotPlayer : MonoBehaviour
     {
         public float turnSpeed = 300f, aimError = 1.6f, reaction = 0.28f, headChance = 0.35f;
-        public bool fight = true, travel = true, usePowers = true;
+        public bool fight = true, travel = true, usePowers = true, hunt = true;
         public Vector3? forcedGoal;
         public string Status { get; private set; } = "";
         public int Stuck { get; private set; }
@@ -40,6 +40,7 @@ namespace Abyssal
             else if (rig.vitals.Mana < 25f && inv.Potions > 0) { GameInput.Bot.Press(GameInput.Potion); healAt = Time.time + 1f; }
         }
 
+        int Near(float r) { int n = 0; foreach (var e in Enemy.Active) if (e.Alive && Vector3.Distance(e.transform.position, rig.transform.position) < r) n++; return n; }
         bool Visible(Enemy e) => !Physics.Linecast(rig.EyePosition, e.HeadPosition, Layers.Sight, QueryTriggerInteraction.Ignore) || !Physics.Linecast(rig.EyePosition, e.Center, Layers.Sight, QueryTriggerInteraction.Ignore);
 
         Enemy PickTarget()
@@ -77,7 +78,7 @@ namespace Abyssal
             {
                 var k = AbilityKind.Shock;
                 if (inv.HasFreeze && target.data.kind == EnemyKind.Executor) k = AbilityKind.Freeze;
-                else if (inv.HasLevitate && d < 8f && Enemy.Active.Count > 1 && rig.vitals.Mana > 40f) k = AbilityKind.Levitate;
+                else if (inv.HasLevitate && d < 8f && Near(9f) > 1 && rig.vitals.Mana > 40f) k = AbilityKind.Levitate;
                 else if (inv.HasFreeze && d < 7f && Random.value < 0.3f) k = AbilityKind.Freeze;
                 if (rig.abilities.Current != k) GameInput.Bot.Press(k == AbilityKind.Shock ? GameInput.Power1 : k == AbilityKind.Levitate ? GameInput.Power2 : GameInput.Power3);
                 else { GameInput.Bot.cast = true; powerAt = Time.time + Random.Range(1.6f, 3.4f); }
@@ -164,6 +165,13 @@ namespace Abyssal
             }
             if (best != null) { loot = best; SetGoal(best.transform.position, best.requireInteract ? best : null, best.transform); PathTo(goal, out _); Status = "pegando " + best.kind; return; }
             var lm = LevelManager.I; if (lm == null) return;
+            // Limpa a área alcançável antes de seguir: prova que nenhum inimigo ficou preso.
+            if (hunt)
+            {
+                Enemy near = null; float nl = 60f;
+                foreach (var e in Enemy.Active) if (e.Alive && !e.brain.Held && Vector3.Distance(e.transform.position, rig.transform.position) < nl && PathTo(e.transform.position, out float l) && l < nl) { nl = l; near = e; }
+                if (near != null) { SetGoal(near.transform.position, null, near.transform); PathTo(goal, out _); Status = "caçando " + near.name; return; }
+            }
             foreach (var o in lm.objectives)
             {
                 if (lm.HasFlag(o.flag)) continue;

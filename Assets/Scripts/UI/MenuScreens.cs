@@ -118,7 +118,7 @@ namespace Abyssal
         public void Results(RunStats s, int level)
         {
             Open(0.85f); Title("SETOR 0" + level + " CONCLUÍDO");
-            StatTable(Box(new Vector2(900f, 500f), new Vector2(0f, 10f)), s, level == 1 ? 35 : 40, SecretsPerLevel);
+            StatTable(Box(new Vector2(900f, 500f), new Vector2(0f, 10f)), s, GameManager.EnemiesIn(level), SecretsPerLevel);
             UiKit.Btn(page, "CONTINUAR A DESCIDA", Bot, new Vector2(0f, 100f), new Vector2(560f, 78f), GameManager.I.Continue);
         }
         public void Final(RunStats s)

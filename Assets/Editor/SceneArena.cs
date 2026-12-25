@@ -47,7 +47,7 @@ namespace Abyssal.EditorTools
 
             k.Item(ItemKind.Medkit, -7f, 6f); k.Item(ItemKind.ManaPotion, -9.6f, 13f); k.Item(ItemKind.ShotgunAmmo, 7f, 16f, 2.5f); k.Item(ItemKind.RevolverAmmo, 3.6f, 25f);
             var z = k.Zone("arena", "CONVÉS DE TREINO", -8f, 7f, 8f, 23f); var w = k.Wave(z); k.E(z, w, EnemyKind.Deformado, -2f, 16f); k.E(z, w, EnemyKind.Atirador, 3f, 20f, 180f, 2.5f); k.E(z, w, EnemyKind.Cao, 1f, 16.5f);
-            w = k.Wave(z, 1); k.E(z, w, EnemyKind.Executor, 1f, 25.4f); k.E(z, w, EnemyKind.Atirador, 11.5f, 7.4f, 270f); k.E(z, w, EnemyKind.Deformado, -10f, 9f, 90f); w = k.Wave(z, 1); k.E(z, w, EnemyKind.Cao, 2f, 25.4f); k.E(z, w, EnemyKind.Cao, -10f, 13.6f, 90f); k.E(z, w, EnemyKind.Executor, 0f, 28.8f);
+            w = k.Wave(z, 1); k.E(z, w, EnemyKind.Executor, 1f, 25.4f); k.E(z, w, EnemyKind.Atirador, 11.5f, 7.4f, 270f); k.E(z, w, EnemyKind.Deformado, -10f, 9f, 90f); w = k.Wave(z, 1); k.E(z, w, EnemyKind.Cao, 3.4f, 25.4f); k.E(z, w, EnemyKind.Cao, -10f, 13.6f, 90f); k.E(z, w, EnemyKind.Executor, 0f, 28.8f);
 
             k.Tour(0f, 1.5f, 0f, "conves"); k.Tour(-6.5f, 1.8f, 38f, "canto"); k.Tour(-9.6f, 11.6f, 262f, "observatorio"); k.Tour(5.6f, 20.4f, 205f, "mezanino", 2.5f); k.Tour(9.3f, 16f, 130f, "bombas"); k.Tour(1f, 24.2f, 0f, "antecamara");
             k.Finish();

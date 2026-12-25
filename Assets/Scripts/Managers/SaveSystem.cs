@@ -36,7 +36,8 @@ namespace Abyssal
     [Serializable]
     public class SaveData
     {
-        public int version = 1;
+        /// <summary>2 = inimigos posicionados desde o início, com identificadores fixos.</summary>
+        public int version = 2;
         public int level = 1;
         public string checkpoint = "";
         /// <summary>Mortes seguidas no checkpoint atual; aumenta a ajuda na volta.</summary>
@@ -58,12 +59,24 @@ namespace Abyssal
         static string FilePath => AutoTestArgs.Active ? Path.Combine(Application.temporaryCachePath, "teste_" + System.Diagnostics.Process.GetCurrentProcess().Id + ".json") : Path.Combine(Application.persistentDataPath, "progresso.json");
         static SaveData cached;
 
+        /// <summary>
+        /// Na versão 1 os inimigos e itens tinham outros identificadores. O jogador recomeça o setor
+        /// em que estava, mantendo armas, poderes e itens.
+        /// </summary>
+        public static SaveData Migrate(SaveData s)
+        {
+            if (s == null || s.version >= 2) return s;
+            s.version = 2; s.checkpoint = ""; s.deathsHere = 0; s.objective = 0; s.consumed.Clear(); s.levelStats = new RunStats();
+            s.levelStart = JsonUtility.FromJson<InventoryState>(JsonUtility.ToJson(s.inventory));
+            return s;
+        }
+
         public static SaveData Current
         {
             get
             {
                 if (cached != null) return cached;
-                try { if (File.Exists(FilePath)) cached = JsonUtility.FromJson<SaveData>(File.ReadAllText(FilePath)); }
+                try { if (File.Exists(FilePath)) cached = Migrate(JsonUtility.FromJson<SaveData>(File.ReadAllText(FilePath))); }
                 catch (Exception e) { Debug.LogWarning("Salvamento ilegível, iniciando novo: " + e.Message); }
                 return cached ??= new SaveData();
             }

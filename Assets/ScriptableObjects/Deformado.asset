@@ -20,7 +20,7 @@ MonoBehaviour:
   acceleration: 28
   turnSpeed: 540
   sightRange: 24
-  sightAngle: 120
+  sightAngle: 110
   reactionTime: 0.35
   loseSightTime: 5
   hearingMultiplier: 1
