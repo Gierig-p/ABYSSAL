@@ -55,6 +55,11 @@ namespace Abyssal.EditorTools
                 d.kind = WeaponKind.Shotgun; d.displayName = "ESCOPETA DE ALAVANCA"; d.damage = 14f; d.pellets = 10; d.headshotMultiplier = 2f; d.impactForce = 9f; d.magazine = 6; d.maxReserve = 36; d.fireInterval = 0.9f;
                 d.reloadTime = 0.55f; d.effectiveRange = 8f; d.maxRange = 45f; d.minDamageFraction = 0.12f; d.spread = 3.4f; d.moveSpread = 0.8f; d.recoilPitch = 6.4f; d.recoilYaw = 1.6f; d.recoilRecovery = 6.5f; d.cameraShake = 0.5f; d.noiseRadius = 40f;
             });
+            ga.rifle = Data<WeaponData>("Fuzil", d =>
+            {
+                d.kind = WeaponKind.Rifle; d.displayName = "FUZIL BALEEIRO"; d.damage = 220f; d.pellets = 1; d.headshotMultiplier = 2f; d.impactForce = 30f; d.pierce = 1f; d.magazine = 5; d.maxReserve = 10; d.fireInterval = 1.2f;
+                d.reloadTime = 0.55f; d.effectiveRange = 120f; d.maxRange = 120f; d.minDamageFraction = 1f; d.spread = 0.04f; d.moveSpread = 1.5f; d.recoilPitch = 7f; d.recoilYaw = 1.2f; d.recoilRecovery = 6f; d.cameraShake = 0.55f; d.noiseRadius = 48f;
+            });
             ga.shock = Data<AbilityData>("Descarga Abissal", d => { d.kind = AbilityKind.Shock; d.displayName = "DESCARGA ABISSAL"; d.color = C(.25f, .8f, 1f); d.secondaryColor = C(.8f, .97f, 1f); d.manaCost = 15f; d.damage = 25f; d.duration = 2f; d.range = 18f; d.radius = 5f; d.cooldown = .8f; d.maxTargets = 3; });
             ga.levitate = Data<AbilityData>("Mare Gravitacional", d => { d.kind = AbilityKind.Levitate; d.displayName = "MARÉ GRAVITACIONAL"; d.color = C(.66f, .28f, 1f); d.secondaryColor = C(1f, .8f, .35f); d.manaCost = 30f; d.damage = 0f; d.duration = 3f; d.range = 9f; d.radius = 5f; d.cooldown = 3f; d.maxTargets = 8; d.levitateHeight = 1.8f; d.fallDamage = 20f; d.castDelay = .12f; });
             ga.freeze = Data<AbilityData>("Zero Abissal", d => { d.kind = AbilityKind.Freeze; d.displayName = "ZERO ABISSAL"; d.color = C(.6f, .9f, 1f); d.secondaryColor = Color.white; d.manaCost = 25f; d.damage = 10f; d.duration = 4f; d.range = 12f; d.radius = 2.5f; d.cooldown = 2f; d.maxTargets = 3; d.castDelay = .1f; });
@@ -76,6 +81,8 @@ namespace Abyssal.EditorTools
                 Data<ItemData>("Item Escopeta", d => { d.kind = ItemKind.ShotgunPickup; d.displayName = "Escopeta de alavanca"; d.maxCarried = 1; d.glow = C(1f, .8f, .45f); }),
                 Data<ItemData>("Soro Gravitacional", d => { d.kind = ItemKind.LevitatePower; d.displayName = "Maré Gravitacional"; d.maxCarried = 1; d.glow = C(.7f, .3f, 1f); }),
                 Data<ItemData>("Soro Congelante", d => { d.kind = ItemKind.FreezePower; d.displayName = "Zero Abissal"; d.maxCarried = 1; d.glow = C(.6f, .92f, 1f); }),
+                Data<ItemData>("Balas de Fuzil", d => { d.kind = ItemKind.RifleAmmo; d.displayName = "Cartuchos de fuzil"; d.amount = 3; d.maxCarried = 10; d.glow = C(1f, .95f, .6f); }),
+                Data<ItemData>("Item Fuzil", d => { d.kind = ItemKind.RiflePickup; d.displayName = "Fuzil Baleeiro"; d.maxCarried = 1; d.glow = C(1f, .85f, .5f); }),
             };
         }
 
@@ -126,21 +133,22 @@ namespace Abyssal.EditorTools
                 return Save(g, name);
             }
             ga.revolverCasing = Casing("casing_revolver", "casing_brass", "CapsulaRevolver"); ga.shotgunCasing = Casing("casing_shotgun", "casing_shell", "CapsulaEscopeta");
+            ga.rifleCasing = Casing("casing_rifle", "casing_brass", "CapsulaFuzil"); ga.liveRifle = Save(ModelLib.Build("rifle_live", true, true), "BalaFuzilViva");
             ga.liveRound = Save(ModelLib.Build("round_live", true, true), "BalaViva"); ga.liveShell = Save(ModelLib.Build("shell_live", true, true), "CartuchoVivo");
         }
 
         static void Pickups()
         {
-            string[] models = { "pk_medkit", "pk_potion", "pk_ammo_revolver", "pk_ammo_shotgun", "shotgun_world", "pk_levitate", "pk_freeze" };
-            string[] names = { "ItemKit", "ItemPocao", "ItemBalas", "ItemCartuchos", "ItemEscopeta", "ItemLevitacao", "ItemGelo" };
+            string[] models = { "pk_medkit", "pk_potion", "pk_ammo_revolver", "pk_ammo_shotgun", "shotgun_world", "pk_levitate", "pk_freeze", "pk_ammo_rifle", "rifle_world" };
+            string[] names = { "ItemKit", "ItemPocao", "ItemBalas", "ItemCartuchos", "ItemEscopeta", "ItemLevitacao", "ItemGelo", "ItemBalasFuzil", "ItemFuzil" };
             for (int i = 0; i < models.Length; i++)
             {
                 var root = new GameObject(names[i]); var v = ModelLib.Build(models[i], false); v.transform.SetParent(root.transform, false);
-                if (i == 4) { v.transform.localPosition = new Vector3(0f, .1f, -.2f); v.transform.localRotation = Quaternion.Euler(0f, 0f, 84f); }
-                else if (i < 4) v.transform.localScale = Vector3.one * 1.15f;
-                bool big = i >= 4;
+                if (i == 4 || i == 8) { v.transform.localPosition = new Vector3(0f, .1f, -.2f); v.transform.localRotation = Quaternion.Euler(0f, 0f, 84f); }
+                else if (i < 4 || i == 7) v.transform.localScale = Vector3.one * 1.15f;
+                bool big = ((ItemKind)i).IsMajor();
                 var c = root.AddComponent<SphereCollider>(); c.isTrigger = true; c.radius = big ? .55f : .8f; c.center = Vector3.up * .3f;
-                var p = root.AddComponent<Pickup>(); p.kind = (ItemKind)i; p.amount = i == 2 ? 12 : i == 3 ? 6 : 1; p.requireInteract = big; p.visual = v.transform;
+                var p = root.AddComponent<Pickup>(); p.kind = (ItemKind)i; p.amount = i == 2 ? 12 : i == 3 ? 6 : i == 7 ? 3 : 1; p.requireInteract = big; p.visual = v.transform;
                 var l = Child("Brilho", root.transform, Vector3.up * .55f).AddComponent<Light>(); l.type = LightType.Point; l.range = big ? 4f : 2.4f; l.color = ga.items[i].glow; l.intensity = .7f; l.shadows = LightShadows.None; p.glow = l;
                 Layers.SetRecursive(root, Layers.Interact);
                 ga.items[i].prefab = Save(root, names[i]); EditorUtility.SetDirty(ga.items[i]);
@@ -199,7 +207,12 @@ namespace Abyssal.EditorTools
             var spin = Pivot("Giro", sm.transform, new Vector3(0f, -.03f, -.01f)); F(sm, "Body").SetParent(spin, true);
             sw.data = ga.shotgun; sw.model = sm.transform; sw.spin = spin; sw.lever = F(sm, "Lever"); sw.hand = F(sm, "HandS"); sw.gate = F(sm, "Gate"); sw.ejector = F(sm, "Ejector"); sw.muzzle = F(sm, "Muzzle");
             var shell = (GameObject)PrefabUtility.InstantiatePrefab(ga.liveShell); shell.name = "CartuchoFlutuante"; shell.transform.SetParent(sgo.transform, false); shell.SetActive(false); sw.shell = shell.transform; sw.muzzleFlash = Flash(sw.muzzle, true);
-            wc.revolver = rw; wc.shotgun = sw;
+            // Fuzil de ferrolho
+            var fgo = Child("Fuzil", holder); var fw = fgo.AddComponent<RifleWeapon>(); var fm = ModelLib.Build("rifle", true, true); fm.name = "Modelo"; fm.transform.SetParent(fgo.transform, false);
+            fm.transform.localPosition = new Vector3(0f, .0f, -.03f); fm.transform.localRotation = Quaternion.Euler(-1f, -2.5f, 0f);
+            fw.data = ga.rifle; fw.model = fm.transform; fw.bolt = F(fm, "Bolt"); fw.knob = F(fm, "Knob"); fw.hand = F(fm, "HandR"); fw.finger = F(fm, "FingerR"); fw.port = F(fm, "Port"); fw.foreGrip = F(fm, "ForeGrip"); fw.ejector = F(fm, "Ejector"); fw.topRound = F(fm, "TopRound"); fw.muzzle = F(fm, "Muzzle");
+            var lr = (GameObject)PrefabUtility.InstantiatePrefab(ga.liveRifle); lr.name = "BalaFlutuante"; lr.transform.SetParent(fgo.transform, false); lr.SetActive(false); fw.round = lr.transform; fw.muzzleFlash = Flash(fw.muzzle, true);
+            wc.revolver = rw; wc.shotgun = sw; wc.rifle = fw;
 
             // Mão esquerda mutante
             var lgo = Child("MaoMutante", left); var lh = lgo.AddComponent<LeftHandView>(); var lm = ModelLib.Build("hand_left", true, true); lm.name = "Modelo"; lm.transform.SetParent(lgo.transform, false);

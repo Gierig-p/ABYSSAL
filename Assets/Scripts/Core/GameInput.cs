@@ -8,7 +8,7 @@ namespace Abyssal
     public static class GameInput
     {
         public static InputActionMap Map { get; private set; }
-        public static InputAction Move, Look, Fire, Cast, Reload, Weapon1, Weapon2, Power1, Power2, Power3,
+        public static InputAction Move, Look, Fire, Cast, Reload, Weapon1, Weapon2, Weapon3, Power1, Power2, Power3,
             CyclePower, SwapWeapon, Interact, Medkit, Potion, Run, Crouch, Jump, Pause;
 
         /// <summary>Entrada sintética usada pelos testes automáticos.</summary>
@@ -49,6 +49,7 @@ namespace Abyssal
             Run = Btn("Correr", "<Keyboard>/leftShift");
             Crouch = Btn("Agachar", "<Keyboard>/leftCtrl");
             Jump = Btn("Pular", "<Keyboard>/space");
+            Weapon3 = Btn("Fuzil", "<Keyboard>/x");
             Pause = Map.AddAction("Pause", InputActionType.Button, "<Keyboard>/escape");
             if (!string.IsNullOrEmpty(GameSettings.I.bindings))
             {

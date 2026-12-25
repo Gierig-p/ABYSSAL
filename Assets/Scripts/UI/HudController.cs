@@ -126,7 +126,7 @@ namespace Abyssal
         void OnHeal() { healT = 1f; healColor = new Color(0.25f, 0.9f, 0.35f); hp.flash = 1f; }
         void OnMana() { healT = 1f; healColor = new Color(0.2f, 0.55f, 1f); mp.flash = 1f; }
         void OnDenied() { mp.shake = 1f; }
-        void OnCollected(ItemKind k, int n) { string s = GameAssets.I.Item(k).displayName; Note(k >= ItemKind.ShotgunPickup ? s.ToUpperInvariant() + " OBTIDO" : k >= ItemKind.RevolverAmmo ? "+" + n + " " + s : "+ " + s); }
+        void OnCollected(ItemKind k, int n) { string s = GameAssets.I.Item(k).displayName; Note(k.IsMajor() ? s.ToUpperInvariant() + " OBTIDO" : k.IsAmmo() ? "+" + n + " " + s : "+ " + s); }
         void OnPower(AbilityKind k)
         {
             var d = GameAssets.I.Ability(k);
@@ -173,11 +173,11 @@ namespace Abyssal
         void UpdateWeapon(float dt)
         {
             var w = rig.weapons.Active; if (w == null) return;
-            weaponIcon.sprite = GameAssets.I.Icon(w.data.kind == WeaponKind.Revolver ? "icon_revolver" : "icon_shotgun");
+            weaponIcon.sprite = GameAssets.I.Icon(w.data.kind == WeaponKind.Revolver ? "icon_revolver" : w.data.kind == WeaponKind.Shotgun ? "icon_shotgun" : "icon_rifle");
             mag.text = w.Mag.ToString(); reserve.text = "/" + w.Reserve;
-            bool low = w.Mag <= 2; mag.color = w.Mag == 0 ? UiKit.Red : low ? new Color(1f, 0.6f, 0.2f) : UiKit.Paper;
+            bool rifle = w.data.kind == WeaponKind.Rifle, low = w.Mag <= (rifle ? 1 : 2); mag.color = w.Mag == 0 ? UiKit.Red : low ? new Color(1f, 0.6f, 0.2f) : UiKit.Paper;
             float blink = 0.55f + 0.45f * Mathf.Sin(Time.unscaledTime * 9f);
-            string msg = w.Reloading ? "" : w.Mag == 0 && w.Reserve == 0 ? "SEM MUNIÇÃO" : w.Mag == 0 ? "RECARREGUE [" + GameInput.KeyName(GameInput.Reload) + "]" : low || w.Mag + w.Reserve <= 6 ? "MUNIÇÃO BAIXA" : "";
+            string msg = w.Reloading ? "" : w.Mag == 0 && w.Reserve == 0 ? "SEM MUNIÇÃO" : w.Mag == 0 ? "RECARREGUE [" + GameInput.KeyName(GameInput.Reload) + "]" : low || w.Mag + w.Reserve <= (rifle ? 2 : 6) ? "MUNIÇÃO BAIXA" : "";
             lowAmmo.text = msg; lowAmmo.color = new Color(UiKit.Red.r, UiKit.Red.g, UiKit.Red.b, blink);
         }
 

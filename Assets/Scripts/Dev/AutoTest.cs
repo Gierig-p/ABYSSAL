@@ -41,7 +41,7 @@ namespace Abyssal
             AudioListener.volume = 0f;
             yield return null; yield return null;
             string m = AutoTestArgs.Mode;
-            IEnumerator run = m == "arena" ? Arena() : m == "level1" ? Level(1) : m == "level2" ? Level(2) : m == "menu" ? Menu() : m == "ending" ? Ending() : m == "items" ? Items() : m == "reload" ? Reload() : m == "blast" ? Blast() : m == "tour1" ? Tour(1) : m == "tour2" ? Tour(2) : m == "tour0" || m == "touror" ? Tour(0) : Perf();
+            IEnumerator run = m == "arena" ? Arena() : m == "level1" ? Level(1) : m == "level2" ? Level(2) : m == "menu" ? Menu() : m == "ending" ? Ending() : m == "items" ? Items() : m == "reload" ? Reload() : m == "blast" ? Blast() : m == "rifle" ? Rifle() : m == "tour1" ? Tour(1) : m == "tour2" ? Tour(2) : m == "tour0" || m == "touror" ? Tour(0) : Perf();
             yield return StartCoroutine(run);
             Finish();
         }
@@ -148,7 +148,7 @@ namespace Abyssal
                 p.vitals.Restore(100f, 100f); p.Teleport(at, start.eulerAngles.y); taken = 0f; var e = Spawn((EnemyKind)k, at + fwd * 9f); e.brain.Engage(true); GameInput.Bot.move = Vector2.zero; float t0 = Time.time; yield return Until(() => taken > 0f || !p.vitals.Alive, 14f);
                 Check("IA ataca: " + e.data.displayName, taken > 0f, "dano " + taken + " em " + (Time.time - t0).ToString("0.0") + " s"); yield return AimAt(e.Center, 0.02f); yield return Shot("ataque_" + e.data.kind); if (!p.vitals.Alive) break; Destroy(e.gameObject); yield return null;
             }
-            p.vitals.Restore(100f, 100f); p.inventory.Restore(new InventoryState { medkits = 3, potions = 3, revolverReserve = 72, shotgunMag = 6, shotgunReserve = 36, hasShotgun = true, hasLevitate = true, hasFreeze = true }); p.Teleport(at, start.eulerAngles.y);
+            p.vitals.Restore(100f, 100f); p.inventory.Restore(new InventoryState { medkits = 3, potions = 3, revolverReserve = 72, shotgunMag = 6, shotgunReserve = 36, hasShotgun = true, hasLevitate = true, hasFreeze = true, hasRifle = true, rifleMag = 5, rifleReserve = 10 }); p.Teleport(at, start.eulerAngles.y);
             var group = new List<Enemy>(); for (int i = 0; i < 6; i++) { var e = Spawn((EnemyKind)(i % 4), at + fwd * (8f + i % 3 * 2f) + start.right * (i % 2 == 0 ? -3f : 3f)); e.brain.Engage(true); group.Add(e); }
             var bot = gameObject.AddComponent<BotPlayer>(); sampling = true; float tb = Time.time; float ns = Time.time + 2f; int sh = 0; while (p.vitals.Alive && group.Exists(e => e != null && e.Alive) && Time.time - tb < 70f) { if (Time.time > ns && sh < 6) { ns = Time.time + 2.2f; sh++; yield return Shot("luta"); } yield return null; }
             sampling = false; int dead = group.FindAll(e => e == null || !e.Alive).Count; Info("grupo misto: " + dead + "/6 mortos em " + (Time.time - tb).ToString("0.0") + " s, vida final " + p.vitals.Health.ToString("0")); Check("grupo misto pode ser vencido", dead >= 4); FrameReport("combate na arena", out float avg, out float low); Check("60 FPS no combate", avg >= 60f);
@@ -232,6 +232,29 @@ namespace Abyssal
             GameManager.I.Load(GameManager.EndingScene); yield return new WaitForSeconds(2f); for (int i = 0; i < 6; i++) { yield return Shot("final"); yield return new WaitForSeconds(4.6f); } yield return new WaitForSeconds(4f); yield return Shot("final_tela"); Check("cena final", SceneManager.GetActiveScene().name == GameManager.EndingScene);
         }
 
+        /// <summary>Fuzil: dano em cada inimigo, atravessar corpos, troca de arma e ferrolho com a outra mão livre.</summary>
+        IEnumerator Rifle()
+        {
+            yield return LoadGame(GameManager.Arena); Clear(); yield return null; GameInput.Bot.active = true; var p = PlayerRig.I; p.vitals.Invulnerable = true; var start = LevelManager.I.playerStart; Vector3 fwd = start.forward, right = start.right, at = start.position; float step = float.Parse(AutoTestArgs.Get("-step", "0.09"), System.Globalization.CultureInfo.InvariantCulture);
+            void Fill(bool rifle = true) => p.inventory.Restore(new InventoryState { mana = 100f, revolverMag = 6, revolverReserve = 72, shotgunMag = 6, shotgunReserve = 36, hasShotgun = true, hasLevitate = true, hasFreeze = true, hasRifle = rifle, rifleMag = rifle ? 5 : 0, rifleReserve = rifle ? 10 : 0 });
+            Fill(false); yield return Press(GameInput.Weapon3, 0.5f); Check("sem fuzil a tecla X não troca", p.weapons.Current == WeaponKind.Revolver); p.inventory.Collect(ItemKind.RiflePickup, 1); yield return new WaitForSeconds(0.6f); Check("fuzil pego já vem carregado", p.weapons.Current == WeaponKind.Rifle && p.inventory.Mag(WeaponKind.Rifle) == 5);
+            Fill(); yield return Press(GameInput.Weapon3, 0.6f); Check("X seleciona o fuzil", p.weapons.Active.data.kind == WeaponKind.Rifle); yield return Press(GameInput.SwapWeapon, 0.6f); bool c1 = p.weapons.Current == WeaponKind.Revolver; yield return Press(GameInput.SwapWeapon, 0.6f); bool c2 = p.weapons.Current == WeaponKind.Shotgun; yield return Press(GameInput.SwapWeapon, 0.6f); Check("Q percorre as três armas", c1 && c2 && p.weapons.Current == WeaponKind.Rifle);
+            // Ferrolho fotografado quadro a quadro, sem e com poder.
+            foreach (bool cast in new[] { false, true })
+            {
+                Fill(); p.weapons.Select(WeaponKind.Rifle, true); yield return AimAt(p.EyePosition + fwd * 10f); yield return new WaitForSeconds(0.4f); if (!cast) yield return Shot("parado"); float mana = p.vitals.Mana, t0 = Time.time; yield return Click(); int n = 0; bool did = false;
+                while (Time.time - t0 < 1.35f) { if (Time.time - t0 >= n * step) { yield return Shot((cast ? "poder_" : "ferrolho_") + n.ToString("00")); n++; } if (cast && !did && Time.time - t0 > 0.5f) { did = true; GameInput.Bot.cast = true; yield return null; yield return null; GameInput.Bot.cast = false; } yield return null; }
+                Check(cast ? "poder sai durante o ferrolho" : "um tiro gasta uma bala", cast ? p.vitals.Mana < mana - 5f && !p.weapons.Active.Busy : p.inventory.Mag(WeaponKind.Rifle) == 4);
+            }
+            // Um tiro em cada parte do corpo de cada inimigo, com vida e distância variadas.
+            for (int k = 0; k < 4; k++) for (int part = 0; part < 3; part++)
+            {
+                Fill(); p.weapons.Select(WeaponKind.Rifle, true); var e = Spawn((EnemyKind)k, at + fwd * 11f, false); yield return new WaitForSeconds(0.2f); Vector3 pt = part == 0 ? e.Center : part == 1 ? e.HeadPosition : System.Array.Find(e.GetComponentsInChildren<Hitbox>(), h => h.part == BodyPart.Leg).GetComponent<Collider>().bounds.center; yield return AimAt(pt, 0.05f); yield return Click(); yield return null; yield return null;
+                if (part < 2) Check("um tiro mata " + e.data.displayName + (part == 0 ? " (tronco)" : " (cabeça)"), !e.Alive, "vida " + e.Health.ToString("0")); else Info(e.data.displayName + " na perna: vida " + e.Health.ToString("0") + "/" + e.data.health); if (k == 2 && part == 0) { yield return new WaitForSeconds(0.1f); yield return Shot("executor"); } Destroy(e.gameObject); yield return new WaitForSeconds(1.25f);
+            }
+            Fill(); p.weapons.Select(WeaponKind.Rifle, true); var a = Spawn(EnemyKind.Deformado, at + fwd * 6f, false); var b = Spawn(EnemyKind.Deformado, at + fwd * 7.4f, false); yield return new WaitForSeconds(0.3f); yield return AimAt(a.Center); yield return Click(); yield return null; yield return null; Check("a bala atravessa e mata dois em linha", !a.Alive && !b.Alive, a.Health + " / " + b.Health);
+        }
+
         /// <summary>Explosões: barris, reação em cadeia, proteção das paredes e o Inchado.</summary>
         IEnumerator Blast()
         {
@@ -280,7 +303,7 @@ namespace Abyssal
                 foreach (bool cast in new[] { false, true })
                 {
                     if (only != "" && only != k.ToString()) continue;
-                    p.inventory.Restore(new InventoryState { mana = 100f, revolverMag = 6, revolverReserve = 72, shotgunMag = 6, shotgunReserve = 36, hasShotgun = true, hasLevitate = true, hasFreeze = true, weapon = (int)k }); p.weapons.Select(k, true); yield return new WaitForSeconds(1.2f);
+                    p.inventory.Restore(new InventoryState { mana = 100f, revolverMag = 6, revolverReserve = 72, shotgunMag = 6, shotgunReserve = 36, hasShotgun = true, hasLevitate = true, hasFreeze = true, hasRifle = true, rifleMag = 5, rifleReserve = 10, weapon = (int)k }); p.weapons.Select(k, true); yield return new WaitForSeconds(1.2f);
                     int full = GameAssets.I.Weapon(k).magazine; while (p.inventory.Mag(k) > (cast ? full - 3 : 0)) p.inventory.SpendRound(k); yield return null;
                     GameInput.Bot.Press(GameInput.Reload); float t0 = Time.time, mana = p.vitals.Mana; int n = 0, castMag = -1, minMag = 0; bool lost = false;
                     yield return null; yield return null;

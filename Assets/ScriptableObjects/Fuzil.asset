@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 30b2a16de2b4c57409083c7b60ea3be1, type: 3}
+  m_Name: Fuzil
+  m_EditorClassIdentifier: Abyssal::Abyssal.WeaponData
+  kind: 2
+  displayName: FUZIL BALEEIRO
+  damage: 220
+  pellets: 1
+  headshotMultiplier: 2
+  impactForce: 30
+  pierce: 1
+  magazine: 5
+  maxReserve: 10
+  fireInterval: 1.2
+  reloadTime: 0.55
+  effectiveRange: 120
+  maxRange: 120
+  minDamageFraction: 1
+  spread: 0.04
+  moveSpread: 1.5
+  recoilPitch: 7
+  recoilYaw: 1.2
+  recoilRecovery: 6
+  cameraShake: 0.55
+  noiseRadius: 48

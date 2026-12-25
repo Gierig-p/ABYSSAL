@@ -190,7 +190,7 @@ namespace Abyssal.EditorTools
         static readonly HashSet<string> noCollider = new HashSet<string> { "cable", "papers", "lamp_wall", "lamp_dome", "lamp_tube", "lamp_cage", "op_lamp", "coral", "corpse_back", "corpse_prone", "corpse_sit", "valve", "vent_cover", "bottle", "can", "debris", "whale", "angler", "iv_stand", "fan", "station", "pipes" };
         static readonly HashSet<string> meshCollider = new HashSet<string> { "elevator", "generator", "statue", "submarine", "door_frame", "bunk", "stove", "rock_a", "rock_b", "console", "op_table", "vent_smoker", "column", "mess_table", "desk", "sink" };
         static readonly HashSet<string> wooden = new HashSet<string> { "crate", "crate_small", "desk", "chair", "board", "mess_table", "shelf" };
-        static readonly HashSet<string> skip = new HashSet<string> { "mutant", "gunner", "brute", "dog", "bloater", "revolver", "shotgun", "hand_left", "casing_revolver", "casing_shotgun", "round_live", "shell_live", "gib0", "gib1", "gib2", "gib3", "ice0", "ice1", "ice2", "muzzleflash" };
+        static readonly HashSet<string> skip = new HashSet<string> { "mutant", "gunner", "brute", "dog", "bloater", "revolver", "shotgun", "rifle", "casing_rifle", "rifle_live", "hand_left", "casing_revolver", "casing_shotgun", "round_live", "shell_live", "gib0", "gib1", "gib2", "gib3", "ice0", "ice1", "ice2", "muzzleflash" };
 
         [MenuItem("Abyssal/2. Importar modelos de cenário")]
         public static void Props()

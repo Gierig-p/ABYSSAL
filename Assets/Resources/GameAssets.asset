@@ -15,6 +15,7 @@ MonoBehaviour:
   player: {fileID: 11400000, guid: 4d2c7a597f737bb43b7c4c0874c4a7a0, type: 2}
   revolver: {fileID: 11400000, guid: 5e2d707192dc9fa439f8e1870cf96854, type: 2}
   shotgun: {fileID: 11400000, guid: ad9bdc0a15bebb0478c34cdcd2a304c1, type: 2}
+  rifle: {fileID: 11400000, guid: 234ccb6ae2b88ba4ab1c63e73ffc4b84, type: 2}
   shock: {fileID: 11400000, guid: b9d831eeeb2e9ae42a3bc8552e1c3af3, type: 2}
   levitate: {fileID: 11400000, guid: 00c41b20e15f13145a844c79bbe66613, type: 2}
   freeze: {fileID: 11400000, guid: f173eae6994328e42b8a9023aa8ee243, type: 2}
@@ -32,6 +33,8 @@ MonoBehaviour:
   - {fileID: 11400000, guid: c690d3c42c4a1d34b9c63a09bffbed0e, type: 2}
   - {fileID: 11400000, guid: 177f68d400734f64cbccd31e278b4cd0, type: 2}
   - {fileID: 11400000, guid: 10f4e6b2273845a45a6aa1d71d9cd95a, type: 2}
+  - {fileID: 11400000, guid: f6ad3b2cb691d394cb17fc3addac3bd8, type: 2}
+  - {fileID: 11400000, guid: 532a6496b2ef06542ab25c69b6c8320e, type: 2}
   playerPrefab: {fileID: 2407033108558861119, guid: bda934dbf54d23f4a90c8083abdf4fac, type: 3}
   enemyPrefabs:
   - {fileID: 7213246828324096101, guid: 8e38b071df8571d4fb96b2a040508812, type: 3}
@@ -41,8 +44,10 @@ MonoBehaviour:
   - {fileID: 2474527701655848056, guid: 5c25403a82841b44d8c1ca359578d577, type: 3}
   revolverCasing: {fileID: 5942630254632641645, guid: 5f8d738bb6948f94d921e1b81fd2b5c1, type: 3}
   shotgunCasing: {fileID: 585459413977111687, guid: 7f403e73e2756f44f84c7df1083a9f51, type: 3}
+  rifleCasing: {fileID: 2074189364936968090, guid: b1b637f789a62974aacd457a95616ec7, type: 3}
   liveRound: {fileID: 8183274504241080208, guid: 1721867bde3159145aa05bd299b82cd6, type: 3}
   liveShell: {fileID: 6892129425820467358, guid: bf1251f3d5ce48d4793318e2d1851ce3, type: 3}
+  liveRifle: {fileID: 3081674543253321991, guid: d6614e130a7f36b49bdb244649646abb, type: 3}
   particleLit: {fileID: 2100000, guid: 2a771b8d4a6da5e46b03f7f6bad6a21a, type: 2}
   particleGlow: {fileID: 2100000, guid: 0291163aa94f3054aa20402b0e4f7e8e, type: 2}
   decalBlood: {fileID: 2100000, guid: 6457e80c03fa0bd4c8d21832ffbf431a, type: 2}
@@ -73,6 +78,7 @@ MonoBehaviour:
   - {fileID: 21300000, guid: af3a2c6abadba684fb9bf0a65105ed0a, type: 3}
   - {fileID: 21300000, guid: 8bc424566d6be3147a346dedf11bd4ec, type: 3}
   - {fileID: 21300000, guid: 569affe009132e54cb58e9997b0a0fc5, type: 3}
+  - {fileID: 21300000, guid: fdeeae5a906af8a418039c570ce805e7, type: 3}
   - {fileID: 21300000, guid: b3c0fac5667df654198fca8db3fda091, type: 3}
   - {fileID: 21300000, guid: d45dee328d0b7e3449898112e137ae91, type: 3}
   - {fileID: 21300000, guid: 4c67d927cc788b8479a7da74bd061357, type: 3}
@@ -1177,3 +1183,44 @@ MonoBehaviour:
     pitchVariation: 0.05
     minDistance: 6
     maxDistance: 95
+  - key: rifle_fire
+    clips:
+    - {fileID: 8300000, guid: 3a75fda76050fe74aacc880083dd1128, type: 3}
+    - {fileID: 8300000, guid: dbea0d796673f944db37b1541a8b06ff, type: 3}
+    - {fileID: 8300000, guid: 0af3e2e36d5528045ad4f537fd23f47d, type: 3}
+    volume: 1
+    pitchVariation: 0.02
+    minDistance: 5
+    maxDistance: 95
+  - key: rifle_bolt_open
+    clips:
+    - {fileID: 8300000, guid: a3a9e2a7de5dd6841990de14528c978a, type: 3}
+    - {fileID: 8300000, guid: 85b9e6714bfc76543b1cdbbbf029103f, type: 3}
+    volume: 0.95
+    pitchVariation: 0.03
+    minDistance: 2
+    maxDistance: 25
+  - key: rifle_bolt_close
+    clips:
+    - {fileID: 8300000, guid: 46bffe0902672f9468b14175278035ff, type: 3}
+    - {fileID: 8300000, guid: d0b7cb64b35d0fd47b83d05a14b64cd2, type: 3}
+    volume: 1
+    pitchVariation: 0.03
+    minDistance: 2
+    maxDistance: 25
+  - key: rifle_insert
+    clips:
+    - {fileID: 8300000, guid: fb95d5d8fb85d884a8e720dce8dbb249, type: 3}
+    - {fileID: 8300000, guid: 626ae7c644971bd428fdee32833e0dc2, type: 3}
+    - {fileID: 8300000, guid: 9656269e991e80844897f14016ff8d07, type: 3}
+    volume: 0.85
+    pitchVariation: 0.05
+    minDistance: 2
+    maxDistance: 20
+  - key: rifle_draw
+    clips:
+    - {fileID: 8300000, guid: ecc57afefd0ea7c4983607aa071eb72a, type: 3}
+    volume: 0.75
+    pitchVariation: 0.05
+    minDistance: 2
+    maxDistance: 30

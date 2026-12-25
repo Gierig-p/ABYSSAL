@@ -68,7 +68,9 @@ namespace Abyssal
             int rTot = inv.Mag(WeaponKind.Revolver) + inv.Reserve(WeaponKind.Revolver), sTot = inv.HasShotgun ? inv.Mag(WeaponKind.Shotgun) + inv.Reserve(WeaponKind.Shotgun) : 0;
             bool shot = sTot > 0 && (d < 8.5f || rTot == 0);
             var want = shot ? WeaponKind.Shotgun : WeaponKind.Revolver;
-            if (w.Current != want && !w.Switching && (w.Active == null || !w.Active.Reloading)) GameInput.Bot.Press(want == WeaponKind.Shotgun ? GameInput.Weapon2 : GameInput.Weapon1);
+            // O fuzil fica para alvos resistentes a distância.
+            if (inv.HasRifle && inv.Mag(WeaponKind.Rifle) + inv.Reserve(WeaponKind.Rifle) > 0 && (target.data.kind == EnemyKind.Executor && d > 3.5f || target.data.kind == EnemyKind.Atirador && d > 11f)) want = WeaponKind.Rifle;
+            if (w.Current != want && !w.Switching && (w.Active == null || !w.Active.Reloading)) GameInput.Bot.Press(want == WeaponKind.Shotgun ? GameInput.Weapon2 : want == WeaponKind.Rifle ? GameInput.Weapon3 : GameInput.Weapon1);
             float tol = Mathf.Max(1.6f, Mathf.Atan(0.3f / Mathf.Max(d, 1f)) * Mathf.Rad2Deg);
             if (Time.time - seenAt > reaction && off < tol && Time.frameCount % 3 == 0) GameInput.Bot.fire = true;
             if (usePowers && Time.time > powerAt && Time.time - seenAt > reaction && off < 9f && d < 15f && rig.vitals.Mana > 20f)
@@ -179,7 +181,8 @@ namespace Abyssal
             {
                 ItemKind.Medkit => inv.Medkits < it.maxCarried, ItemKind.ManaPotion => inv.Potions < it.maxCarried,
                 ItemKind.RevolverAmmo => inv.Reserve(WeaponKind.Revolver) < GameAssets.I.revolver.maxReserve,
-                ItemKind.ShotgunAmmo => inv.HasShotgun && inv.Reserve(WeaponKind.Shotgun) < GameAssets.I.shotgun.maxReserve, _ => true
+                ItemKind.ShotgunAmmo => inv.HasShotgun && inv.Reserve(WeaponKind.Shotgun) < GameAssets.I.shotgun.maxReserve,
+                ItemKind.RifleAmmo => inv.HasRifle && inv.Reserve(WeaponKind.Rifle) < GameAssets.I.rifle.maxReserve, _ => true
             };
         }
 

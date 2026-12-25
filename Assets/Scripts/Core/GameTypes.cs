@@ -4,11 +4,18 @@ namespace Abyssal
 {
     public enum DamageType { Bullet, Shell, Shock, Frost, Fall, Melee, Environment, Explosion }
     public enum BodyPart { Torso, Head, Arm, Leg }
-    public enum WeaponKind { Revolver, Shotgun }
+    public enum WeaponKind { Revolver, Shotgun, Rifle }
     public enum AbilityKind { Shock, Levitate, Freeze }
     public enum EnemyKind { Deformado, Atirador, Executor, Cao, Inchado }
-    public enum ItemKind { Medkit, ManaPotion, RevolverAmmo, ShotgunAmmo, ShotgunPickup, LevitatePower, FreezePower }
+    public enum ItemKind { Medkit, ManaPotion, RevolverAmmo, ShotgunAmmo, ShotgunPickup, LevitatePower, FreezePower, RifleAmmo, RiflePickup }
     public enum SurfaceKind { Concrete, Metal, Glass, Wood, Flesh, Water }
+
+    public static class ItemKinds
+    {
+        /// <summary>Arma ou poder novo.</summary>
+        public static bool IsMajor(this ItemKind k) => k == ItemKind.ShotgunPickup || k == ItemKind.RiflePickup || k == ItemKind.LevitatePower || k == ItemKind.FreezePower;
+        public static bool IsAmmo(this ItemKind k) => k == ItemKind.RevolverAmmo || k == ItemKind.ShotgunAmmo || k == ItemKind.RifleAmmo;
+    }
 
     /// <summary>Descreve um golpe. Passado por referência de quem ataca até quem recebe.</summary>
     public struct DamageInfo

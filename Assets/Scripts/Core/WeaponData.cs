@@ -12,6 +12,8 @@ namespace Abyssal
         public int pellets = 1;
         public float headshotMultiplier = 3f;
         public float impactForce = 6f;
+        [Tooltip("Fração do dano que resta depois de atravessar um corpo.")]
+        [Range(0f, 1f)] public float pierce = 0.5f;
         [Header("Cadência e munição")]
         public int magazine = 6;
         public int maxReserve = 72;

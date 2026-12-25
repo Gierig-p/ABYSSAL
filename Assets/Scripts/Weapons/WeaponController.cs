@@ -5,7 +5,7 @@ namespace Abyssal
     /// <summary>Seleciona, troca e aciona as armas da mão direita. Nunca bloqueia a mão esquerda.</summary>
     public class WeaponController : MonoBehaviour
     {
-        public Weapon revolver, shotgun;
+        public Weapon revolver, shotgun, rifle;
         public Transform holder;
         PlayerRig rig;
         Weapon active, pending;
@@ -20,17 +20,20 @@ namespace Abyssal
         void Awake() { rig = GetComponent<PlayerRig>(); }
         void Start() { if (active == null) Select(Current, true); }
 
-        Weapon Get(WeaponKind k) => k == WeaponKind.Revolver ? revolver : shotgun;
+        Weapon Get(WeaponKind k) => k == WeaponKind.Revolver ? revolver : k == WeaponKind.Shotgun ? shotgun : rifle;
+
+        /// <summary>Próxima arma que o jogador possui.</summary>
+        WeaponKind Next() { int k = (int)Current; do k = (k + 1) % 3; while (!rig.inventory.Has((WeaponKind)k)); return (WeaponKind)k; }
 
         public void Select(WeaponKind k, bool instant = false)
         {
-            if (!rig.inventory.Has(k)) { if (!instant) { GameEvents.RaiseNotify("Escopeta não encontrada"); AudioManager.PlayUI("ui_deny"); } return; }
+            if (!rig.inventory.Has(k)) { if (!instant) { GameEvents.RaiseNotify(k == WeaponKind.Rifle ? "Fuzil não encontrado" : "Escopeta não encontrada"); AudioManager.PlayUI("ui_deny"); } return; }
             if (active != null && Current == k && !instant && !Switching) return;
             Current = k; pending = Get(k);
             if (instant || active == null)
             {
                 if (active != null) active.OnHolster();
-                revolver.gameObject.SetActive(false); shotgun.gameObject.SetActive(false);
+                revolver.gameObject.SetActive(false); shotgun.gameObject.SetActive(false); rifle.gameObject.SetActive(false);
                 active = pending; active.OnEquip(); swapped = true; switchT = 1f; holder.localPosition = Vector3.zero; holder.localRotation = Quaternion.identity;
                 return;
             }
@@ -44,7 +47,8 @@ namespace Abyssal
             {
                 if (GameInput.Down(GameInput.Weapon1)) Select(WeaponKind.Revolver);
                 if (GameInput.Down(GameInput.Weapon2)) Select(WeaponKind.Shotgun);
-                if (GameInput.Down(GameInput.SwapWeapon) && rig.inventory.HasShotgun) Select(Current == WeaponKind.Revolver ? WeaponKind.Shotgun : WeaponKind.Revolver);
+                if (GameInput.Down(GameInput.Weapon3)) Select(WeaponKind.Rifle);
+                if (GameInput.Down(GameInput.SwapWeapon) && Next() != Current) Select(Next());
             }
             if (Switching)
             {
@@ -52,7 +56,7 @@ namespace Abyssal
                 if (!swapped && switchT >= 0.5f)
                 {
                     swapped = true; active.OnHolster(); active = pending; active.OnEquip();
-                    AudioManager.Play2D(Current == WeaponKind.Revolver ? "revolver_draw" : "shotgun_draw", 0.7f);
+                    AudioManager.Play2D(Current == WeaponKind.Revolver ? "revolver_draw" : Current == WeaponKind.Shotgun ? "shotgun_draw" : "rifle_draw", 0.7f);
                 }
                 float k = 1f - Mathf.Abs(switchT * 2f - 1f);
                 k = MathUtil.Smooth01(k);

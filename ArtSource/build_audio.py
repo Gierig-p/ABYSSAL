@@ -186,6 +186,11 @@ BL = [(380,1),(820,.9),(1300,.4)]; creature("bloater_",BL,88,.85,.6,32)
 snd("bloater_swell",1,.03,4,36)(lambda i: mix(1.0,(0,voice(.95,70,BL,.8,.9,contour=[(0,.7),(.6,1.5),(1,3.4)],atk=.05,dist=4),1),(0,sweep(.95,70,520,-1.7)*np.minimum(1,T(.95)/.7)**2,.7),(0,filt(noise(.95),300,2600)*(T(.95)/.95)**2*(.5+.5*np.sign(np.sin(2*np.pi*np.cumsum(8+34*(T(.95)/.95)**2)/SR))),1.2)))
 snd("explosion_wet",1,.06,5,70,2)(lambda i: reverb(mix(1.5,(0,filt(noise(.05),700,9000)*env(.05,.012,.0002),2.4),(0,sweep(.7,120,28,12)*env(.7,.2,.001),2.6),(0,filt(noise(.9),60,1300)*env(.9,.13,.001),3),(.01,splat(.9,180,2600,3),1.6),(.1,splat(.8,300,3000,2),.8)),.8,.25,120,2400,.5))
 snd("explosion",1,.05,6,95,2)(lambda i: reverb(sat(mix(2.2,(0,filt(noise(.04),1500,14000)*env(.04,.006,.0002),3),(0,sweep(1.2,95,22,8)*env(1.2,.36,.001),3),(0,filt(noise(2.0),35,900)*env(2.0,.32,.001),4.2),(0,filt(noise(.6),400,4200)*env(.6,.07,.0006),1.8),*[(RS.uniform(.12,1.1),clunk(RS.uniform(300,900),.25,.04),RS.uniform(.08,.3)) for _ in range(9)]),2.4),1.2,.35,90,2200,.7))
+snd("rifle_fire",1,.02,5,95,3)(lambda i: reverb(mix(1.7,(0,gun(.07,.2,.4,.9,1.6,3800),1.1),(0,filt(noise(.02),3500,15000)*env(.02,.002,.0001),2.2),(0,sweep(.6,150,30,16)*env(.6,.18,.0006),1.6),(.18,filt(noise(1.3),200,1500)*env(1.3,.35,.06),.5)),1.1,.4,150,2800,.7))
+snd("rifle_bolt_open",.95,.03,2,25,2)(lambda i: mix(.42,(0,click(1700,.06,.008),.9),(.02,clunk(820,.12,.02),.8),(.1,filt(noise(.16),1100,6500)*env(.16,.05,.03),1.1),(.25,clunk(560,.16,.03),1.2),(.255,click(1450,.08,.012),.9)))
+snd("rifle_bolt_close",1,.03,2,25,2)(lambda i: mix(.4,(0,filt(noise(.12),1000,6000)*env(.12,.04,.02),1),(.1,clunk(480,.2,.035),1.4),(.105,click(1600,.08,.011),1),(.2,clunk(720,.12,.022),1.1),(.21,click(2100,.05,.007),.8)))
+snd("rifle_insert",.85,.05,2,20,3)(lambda i: mix(.24,(0,filt(noise(.06),1200,6500)*env(.06,.016,.004),.7),(.05,clunk(760+50*i,.12,.02),1),(.055,click(2000,.06,.008),.9),(.09,modal(.14,[1900,3050],[.03,.02]),.3)))
+snd("rifle_draw",.75)(lambda i: mix(.55,(0,filt(noise(.36),320,2600)*env(.36,.1,.07),1),(.26,clunk(420,.2,.035),.9),(.28,click(1700,.07,.01),.6)))
 if __name__ == "__main__":
     a = sys.argv[sys.argv.index("--")+1] if "--" in sys.argv else "0/1"; k, n = map(int,a.split("/")); os.makedirs(OUT,exist_ok=True); bad = []
     only = sys.argv[sys.argv.index("--")+2:] if "--" in sys.argv else []

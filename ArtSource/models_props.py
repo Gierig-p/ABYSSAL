@@ -152,7 +152,9 @@ def pickups():
     mk("pk_ammo_revolver",lambda p:(p.box("wall_deco",(0,.07,0),(.26,.13,.17),bevel=.01),p.box("glow_amber",(0,.07,.0865),(.2,.035,.004)),[p.cyl("brass",(-.09+i*.036,.13,-.03+.06*(j)),(-.09+i*.036,.165,-.03+.06*j),.013,n=6) for i in range(6) for j in range(2)]))
     mk("pk_ammo_shotgun",lambda p:(p.box("red",(0,.07,0),(.3,.13,.2),bevel=.01),p.box("glow_amber",(0,.07,.1015),(.22,.035,.004)),[(p.cyl("red",(-.1+i*.05,.13,0),(-.1+i*.05,.19,0),.019,n=7),p.cyl("brass",(-.1+i*.05,.19,0),(-.1+i*.05,.21,0),.021,n=7)) for i in range(5)]))
     def vial(g): return lambda p:(p.cyl("brass",(0,0,0),(0,.08,0),.16,.12,10),p.cyl(g,(0,.08,0),(0,.42,0),.09,n=10),p.cyl("brass",(0,.42,0),(0,.5,0),.12,.07,10),p.cyl("metal_trim",(0,.5,0),(0,.62,0),.02,n=6),p.box("brass",(0,.62,0),(.14,.025,.04)),[p.tube("brass",[(.12*math.sin(a),.06,.12*math.cos(a)),(.135*math.sin(a),.25,.135*math.cos(a)),(.1*math.sin(a),.45,.1*math.cos(a))],.011,5) for a in (0,2.094,4.189)])
-    mk("pk_levitate",vial("glow_purple")); mk("pk_freeze",vial("glow_ice")); return out
+    mk("pk_levitate",vial("glow_purple")); mk("pk_freeze",vial("glow_ice"))
+    mk("pk_ammo_rifle",lambda p:(p.box("wood",(0,.055,0),(.3,.1,.15),bevel=.01),p.box("glow_warm",(0,.055,.0765),(.22,.03,.004)),p.box("brass",(0,.112,0),(.24,.012,.03)),[(p.cyl("brass",(-.08+i*.08,.1,0),(-.08+i*.08,.19,0),.02,n=8),p.cyl("brass",(-.08+i*.08,.19,0),(-.08+i*.08,.24,0),.013,.003,8)) for i in range(3)]))
+    return out
 def corpses():
     import models_chars as C; out = []
     pose = {"corpse_sit":dict(Hips=((0,.2,0),(-14,0,0)),Spine=(12,0,6),Head=(28,10,14),UpperArmL=(10,0,-14),UpperArmR=(18,0,12),ForeArmL=(-30,0,0),ForeArmR=(-22,0,0),ThighL=(-78,-12,0),ThighR=(-74,16,0),ShinL=(18,0,0),ShinR=(52,0,0)),
@@ -190,7 +192,7 @@ def station():
     [p.cyl("glow_warm",(5.45*math.sin(a),3.2,5.45*math.cos(a)),(5.65*math.sin(a),3.2,5.65*math.cos(a)),.45,n=8) for a in [i*.6283 for i in range(10)]]; return p.m
 def world_weapons():
     import models_weapons as W; out = []
-    for f, n in ((W.revolver,"revolver_world"),(W.shotgun,"shotgun_world")):
+    for f, n in ((W.revolver,"revolver_world"),(W.shotgun,"shotgun_world"),(W.rifle,"rifle_world")):
         m = f(); m.name = n; m.parts = [p for p in m.parts if p.tex != "hands" and not p.name.startswith("Round")]; m.by = {p.name:p for p in m.parts}; out.append(m)
     return out
 ALL = [bed,bunk,locker,lambda:locker(True),shelf,desk,chair,stool,mess_table,crate,crate_small,crate_metal,barrel,barrel_red,cylinder_gas,lab_tank,lambda:lab_tank(True),op_table,op_lamp,console,monitor_wall,generator,boiler,pump,valve,pipes,pipe_v,sink,toilet,stove,counter,column,rib,railing,lamp_wall,lamp_tube,lamp_dome,lamp_cage,door_frame,door_leaf,hatch_frame,switch_lever,panel_button,fuse_box,fan,statue,elevator,pod,submarine,dressing_small,pickups,corpses,creatures,station,world_weapons]

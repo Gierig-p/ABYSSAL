@@ -32,7 +32,7 @@ namespace Abyssal
 
         [Header("Dados")]
         public PlayerData player;
-        public WeaponData revolver, shotgun;
+        public WeaponData revolver, shotgun, rifle;
         public AbilityData shock, levitate, freeze;
         public EnemyData[] enemies;
         public ItemData[] items;
@@ -40,7 +40,7 @@ namespace Abyssal
         [Header("Prefabs")]
         public GameObject playerPrefab;
         public GameObject[] enemyPrefabs;
-        public GameObject revolverCasing, shotgunCasing, liveRound, liveShell;
+        public GameObject revolverCasing, shotgunCasing, rifleCasing, liveRound, liveShell, liveRifle;
 
         [Header("Materiais")]
         public Material particleLit, particleGlow, decalBlood, decalBullet, decalPool, decalScorch, decalFrost;
@@ -70,7 +70,7 @@ namespace Abyssal
         public EnemyData Enemy(EnemyKind k) => enemies[(int)k];
         public ItemData Item(ItemKind k) => items[(int)k];
         public AbilityData Ability(AbilityKind k) => k == AbilityKind.Shock ? shock : k == AbilityKind.Levitate ? levitate : freeze;
-        public WeaponData Weapon(WeaponKind k) => k == WeaponKind.Revolver ? revolver : shotgun;
+        public WeaponData Weapon(WeaponKind k) => k == WeaponKind.Revolver ? revolver : k == WeaponKind.Shotgun ? shotgun : rifle;
 
         public Sprite Icon(string name)
         {

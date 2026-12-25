@@ -162,7 +162,7 @@ namespace Abyssal
             brain.OnDeath();
             move.Shutdown();
             bool shell = info.type == DamageType.Shell;
-            bool blast = info.type == DamageType.Explosion, close = blast || (shell && burst >= 60f);
+            bool blast = info.type == DamageType.Explosion, slug = info.type == DamageType.Bullet && info.amount >= 150f, close = blast || slug || (shell && burst >= 60f);
             if (data.kind == EnemyKind.Inchado && !frozen && info.type != DamageType.Frost)
             {
                 animator.enabled = false;
@@ -179,12 +179,12 @@ namespace Abyssal
                 ragdoll.Activate(info, box, headshot, close);
                 if (blast) ragdoll.Dismember(info.direction, info.amount / data.health);
                 Voice("death", 0f, true);
-                if (shell) AudioManager.Play("gore_burst", info.point, close ? 0.9f : 0.4f);
+                if (shell || slug) AudioManager.Play("gore_burst", info.point, close ? 0.9f : 0.4f);
             }
             if (info.fromPlayer)
             {
-                if (headshot || shell || frozen) TimeController.Hitstop(headshot || frozen ? 0.05f : 0.035f);
-                if (PlayerRig.I != null) PlayerRig.I.cam.ShakeAt(transform.position, headshot || shell ? 0.16f : 0.06f, 14f);
+                if (headshot || shell || slug || frozen) TimeController.Hitstop(headshot || frozen ? 0.05f : 0.035f);
+                if (PlayerRig.I != null) PlayerRig.I.cam.ShakeAt(transform.position, headshot || shell || slug ? 0.16f : 0.06f, 14f);
             }
             DropLoot();
             GameEvents.RaiseKill(this, info, headshot);

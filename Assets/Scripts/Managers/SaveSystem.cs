@@ -12,7 +12,8 @@ namespace Abyssal
         public int medkits = 1, potions = 1;
         public int revolverMag = 6, revolverReserve = 24;
         public int shotgunMag, shotgunReserve;
-        public bool hasShotgun, hasLevitate, hasFreeze;
+        public bool hasShotgun, hasLevitate, hasFreeze, hasRifle;
+        public int rifleMag, rifleReserve;
         public int weapon, ability;
     }
 

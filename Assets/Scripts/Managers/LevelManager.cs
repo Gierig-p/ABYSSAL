@@ -88,7 +88,7 @@ namespace Abyssal
             else
             {
                 yield return null;
-                if (fullArsenal) player.inventory.Restore(new InventoryState { medkits = 3, potions = 3, revolverMag = 6, revolverReserve = 72, shotgunMag = 6, shotgunReserve = 36, hasShotgun = true, hasLevitate = true, hasFreeze = true });
+                if (fullArsenal) player.inventory.Restore(new InventoryState { medkits = 3, potions = 3, revolverMag = 6, revolverReserve = 72, shotgunMag = 6, shotgunReserve = 36, hasShotgun = true, hasLevitate = true, hasFreeze = true, hasRifle = true, rifleMag = 5, rifleReserve = 10 });
             }
             player.Teleport(pos, yaw);
             player.cam.GetComponentInChildren<Camera>().backgroundColor = RenderSettings.fogColor;

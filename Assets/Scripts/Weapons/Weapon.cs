@@ -62,7 +62,7 @@ namespace Abyssal
             FireRays();
             Vector3 mz = rig.viewModel.ToWorldView(muzzle.position);
             Vector3 fwd = rig.cam.transform.forward;
-            bool heavy = data.pellets > 1;
+            bool heavy = data.pellets > 1 || data.kind == WeaponKind.Rifle;
             Vfx.Flash(mz + fwd * 0.25f, new Color(1f, 0.72f, 0.36f), heavy ? 9f : 6f, heavy ? 13f : 10f, heavy ? 0.1f : 0.07f);
             for (int i = 0; i < (heavy ? 9 : 4); i++) Vfx.Smoke(mz + fwd * 0.1f, fwd * Random.Range(0.4f, heavy ? 3.2f : 1.8f) + rig.motor.Velocity * 0.4f, Random.Range(0.12f, heavy ? 0.5f : 0.28f), Random.Range(0.4f, 1.1f), 0.3f);
             Vfx.Sparks(mz, fwd, heavy ? 12 : 4, 12f, new Color(1f, 0.7f, 0.3f));
@@ -125,7 +125,7 @@ namespace Abyssal
                     any = true; best.applied = true; best.dealt += r.dealt; best.killed |= r.killed; best.headshot |= r.headshot;
                 }
                 if (hb == null) { ImpactFx.Surface(hit, dir, data.pellets > 1); break; }
-                power *= 0.5f; origin = hit.point + dir * 0.45f; travelled += 0.45f;
+                power *= data.pierce; origin = hit.point + dir * 0.45f; travelled += 0.45f;
             }
             return any;
         }

@@ -52,7 +52,7 @@ namespace Abyssal
                 if (Time.time - lastDeny > 3f) { lastDeny = Time.time; GameEvents.RaiseNotify("Limite atingido: " + GameAssets.I.Item(kind).displayName); }
                 return;
             }
-            AudioManager.Play2D(kind >= ItemKind.ShotgunPickup ? "pickup_major" : kind <= ItemKind.ManaPotion ? "pickup_item" : "pickup_ammo");
+            AudioManager.Play2D(kind.IsMajor() ? "pickup_major" : kind.IsAmmo() ? "pickup_ammo" : "pickup_item");
             Vfx.Sparks(transform.position + Vector3.up * 0.1f, Vector3.up, 8, 2.5f, GameAssets.I.Item(kind).glow);
             if (LevelManager.I != null)
             {

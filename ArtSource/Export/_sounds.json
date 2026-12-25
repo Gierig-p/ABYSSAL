@@ -1249,5 +1249,50 @@
 "max": 95,
 "n": 2,
 "loop": false
+},
+{
+"key": "rifle_fire",
+"volume": 1,
+"pitch": 0.02,
+"min": 5,
+"max": 95,
+"n": 3,
+"loop": false
+},
+{
+"key": "rifle_bolt_open",
+"volume": 0.95,
+"pitch": 0.03,
+"min": 2,
+"max": 25,
+"n": 2,
+"loop": false
+},
+{
+"key": "rifle_bolt_close",
+"volume": 1,
+"pitch": 0.03,
+"min": 2,
+"max": 25,
+"n": 2,
+"loop": false
+},
+{
+"key": "rifle_insert",
+"volume": 0.85,
+"pitch": 0.05,
+"min": 2,
+"max": 20,
+"n": 3,
+"loop": false
+},
+{
+"key": "rifle_draw",
+"volume": 0.75,
+"pitch": 0.05,
+"min": 2,
+"max": 30,
+"n": 1,
+"loop": false
 }
 ]
