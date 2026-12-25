@@ -67,6 +67,8 @@ namespace Abyssal
         {
             if (s == null || s.version >= 2) return s;
             s.version = 2; s.checkpoint = ""; s.deathsHere = 0; s.objective = 0; s.consumed.Clear(); s.levelStats = new RunStats();
+            // Compensa a volta: ninguém recomeça um setor ferido e sem recursos.
+            var i = s.inventory; i.health = i.mana = 100f; i.medkits = Mathf.Max(i.medkits, 2); i.potions = Mathf.Max(i.potions, 2); i.revolverReserve = Mathf.Max(i.revolverReserve, 24);
             s.levelStart = JsonUtility.FromJson<InventoryState>(JsonUtility.ToJson(s.inventory));
             return s;
         }
@@ -81,6 +83,9 @@ namespace Abyssal
                 return cached ??= new SaveData();
             }
         }
+
+        /// <summary>Carrega um salvamento a partir do texto (usado pelos testes).</summary>
+        public static void LoadText(string json) => cached = Migrate(JsonUtility.FromJson<SaveData>(json));
 
         public static void Write()
         {

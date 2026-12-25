@@ -1283,6 +1283,7 @@ MonoBehaviour:
   patrol: []
   squad: 
   startAlerted: 0
+  asleep: 0
 --- !u!1 &2688182063376124996
 GameObject:
   m_ObjectHideFlags: 0

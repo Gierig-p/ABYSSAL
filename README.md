@@ -11,18 +11,23 @@ FPS de ação, terror e sobrevivência para Windows, com visual retrô pixelado.
 | W A S D | Mover | Botão esquerdo | Disparar |
 | Mouse | Câmera | Botão direito | Usar poder |
 | Shift | Correr | R | Recarregar |
-| Ctrl | Agachar | 1 / 2 | Revólver / escopeta |
+| Ctrl | Agachar | 1 / 2 / X | Revólver / escopeta / fuzil |
 | Espaço | Pular | Q | Alternar arma |
 | E | Interagir | 3 / 4 / 5 | Eletricidade / levitação / congelamento |
 | F | Kit médico | Scroll | Alternar poder |
 | G | Poção de mana | Esc | Pausar |
 
-Todas as teclas podem ser trocadas em **Configurações > Controles**. A recarga da escopeta pode ser interrompida com um disparo.
+Todas as teclas podem ser trocadas em **Configurações > Controles**. A recarga da escopeta pode ser interrompida com um disparo. Usar um poder durante a recarga não a cancela: a mão esquerda larga a arma, lança o poder e volta.
 
 ### Combinações
 - Eletricidade em água: a poça inteira conduz. Vale para inimigos e para você.
 - Congelamento + escopeta: o inimigo se estilhaça. Alvos congelados recebem 50% a mais de dano.
+- Barril vermelho + tiro: explode em área e fere todos por perto, inclusive você.
+- Inchado: morre com qualquer tiro e explode. Acerte-o perto dos outros inimigos.
 - Levitação + tiros: alvos no ar ficam expostos e ainda sofrem dano de queda.
+
+### Furtividade
+Os inimigos já estão na fase e só reagem ao que veem ou ouvem. Agachado você demora mais para ser visto e quase não faz barulho. Correr, atirar e explodir coisas atrai quem estiver por perto. Cães dormindo só acordam com barulho ou com você encostado.
 
 ## Computadores mais fracos
 Em **Configurações > Vídeo**, reduza *Qualidade* e *Resolução interna*, e use *Limite de FPS*. Se a imagem estiver escura, aumente o *Brilho*.
@@ -38,10 +43,10 @@ Tudo fica em `Assets/ScriptableObjects` e pode ser editado no Inspector, sem pro
 | Arquivo | O que controla |
 |---|---|
 | `Jogador` | vida, mana, velocidades, salto, agachamento |
-| `Revolver`, `Escopeta` | dano, headshot, cadência, recarga, dispersão, recuo |
+| `Revolver`, `Escopeta`, `Fuzil` | dano, headshot, cadência, recarga, dispersão, recuo |
 | `Descarga Abissal`, `Mare Gravitacional`, `Zero Abissal` | custo de mana, dano, alcance, duração, recarga |
-| `Deformado`, `Atirador`, `Executor`, `Cao Abissal` | vida, velocidade, dano, percepção, itens deixados |
-| `Kit Medico`, `Pocao de Mana`, `Balas de Revolver`, `Cartuchos` | quantidade recebida e limite carregado |
+| `Deformado`, `Atirador`, `Executor`, `Cao Abissal`, `Inchado` | vida, velocidade, dano, percepção, itens deixados |
+| `Kit Medico`, `Pocao de Mana`, `Balas de Revolver`, `Cartuchos`, `Balas de Fuzil` | quantidade recebida e limite carregado |
 
 Depois gere o jogo pelo menu **Abyssal > 9. Gerar executável Windows x64**.
 
@@ -55,7 +60,7 @@ Com o Blender 5.x: `blender -b --factory-startup --python ArtSource/build_models
 ```
 Builds\Windows\ABYSSAL.exe -screen-fullscreen 0 -autotest arena -testout C:\pasta
 ```
-Modos: `items`, `arena`, `level1`, `level2`, `menu`, `ending`, `perf`, `tour0`, `tour1`, `tour2`. O resultado sai em `<modo>_relatorio.txt`, com capturas de tela. Testes não alteram seu salvamento nem suas configurações.
+Modos: `items`, `arena`, `level1`, `level2`, `menu`, `ending`, `perf`, `reload`, `blast`, `rifle`, `stealth`, `ghost`, `tour0`, `tour1`, `tour2`. O resultado sai em `<modo>_relatorio.txt`, com capturas de tela. Testes não alteram seu salvamento nem suas configurações.
 
 ## Dependências e licenças
 Veja [Docs/LICENCAS_E_FONTES.md](Docs/LICENCAS_E_FONTES.md).

@@ -41,7 +41,7 @@ namespace Abyssal
             AudioListener.volume = 0f;
             yield return null; yield return null;
             string m = AutoTestArgs.Mode;
-            IEnumerator run = m == "arena" ? Arena() : m == "level1" ? Level(1) : m == "level2" ? Level(2) : m == "menu" ? Menu() : m == "ending" ? Ending() : m == "items" ? Items() : m == "reload" ? Reload() : m == "blast" ? Blast() : m == "rifle" ? Rifle() : m == "stealth" ? Stealth() : m == "ghost" ? Ghost() : m == "tour1" ? Tour(1) : m == "tour2" ? Tour(2) : m == "tour0" || m == "touror" ? Tour(0) : Perf();
+            IEnumerator run = m == "arena" ? Arena() : m == "level1" ? Level(1) : m == "level2" ? Level(2) : m == "menu" ? Menu() : m == "ending" ? Ending() : m == "items" ? Items() : m == "reload" ? Reload() : m == "blast" ? Blast() : m == "rifle" ? Rifle() : m == "stealth" ? Stealth() : m == "ghost" ? Ghost() : m == "migrate" ? Migrated() : m == "tour1" ? Tour(1) : m == "tour2" ? Tour(2) : m == "tour0" || m == "touror" ? Tour(0) : Perf();
             yield return StartCoroutine(run);
             Finish();
         }
@@ -187,7 +187,7 @@ namespace Abyssal
                 if (Time.time > nextShot) { nextShot = Time.time + 11f * speed; yield return Shot("jogo"); }
                 yield return null;
             }
-            GameEvents.PlayerDamaged -= Took; { string parts = ""; foreach (var h in hurt) parts += " " + h.Key + " " + h.Value.ToString("0"); Info("dano por origem:" + parts + "; máximo de alertas ao mesmo tempo " + maxAlert); }
+            GameEvents.PlayerDamaged -= Took; { string parts = ""; foreach (var h in hurt) parts += " " + h.Key + " " + h.Value.ToString("0"); if (PlayerRig.I != null) Info("fuzil: " + (PlayerRig.I.inventory.HasRifle ? "obtido, balas restantes " + (PlayerRig.I.inventory.Mag(WeaponKind.Rifle) + PlayerRig.I.inventory.Reserve(WeaponKind.Rifle)) : "não obtido")); Info("dano por origem:" + parts + "; máximo de alertas ao mesmo tempo " + maxAlert); }
             sampling = false; TimeController.TestScale = 1f; st ??= LevelManager.I != null ? LevelManager.I.Stats : new RunStats();
             Check("fase concluída pelo jogador automático", finished, status); Info("tempo " + (Time.time - t0).ToString("0") + " s, mortes " + deaths + ", abates " + st.kills + ", headshots " + st.headshots + ", precisão " + st.Accuracy.ToString("P0") + ", dano sofrido " + st.damageTaken.ToString("0") + ", poderes " + st.powersUsed + ", travadas " + (stuck + (bot != null ? bot.Stuck : 0)));
             Check("todos os inimigos eliminados", st.kills >= count.total, st.kills + "/" + count.total); if (speed <= 1.01f) { FrameReport("fase " + n, out float avg, out _); Check("média acima de 60 FPS", avg >= 60f); }
@@ -266,6 +266,16 @@ namespace Abyssal
             yield return Reset(at); g = Put(EnemyKind.Deformado, at + fwd * 6f, -fwd); g.brain.Held = true; yield return AimAt(p.EyePosition - fwd * 5f); yield return Click(); yield return new WaitForSeconds(1.5f); bool still = !g.brain.Senses.Alerted && g.brain.State == EnemyStateId.Idle; g.brain.Release(); yield return null; Check("defesa: espera trancado e sai no alarme", still && g.brain.State == EnemyStateId.Chase, g.brain.State.ToString());
             // Salvamento antigo.
             var old = new SaveData { version = 1, level = 2, checkpoint = "galeria", highestLevel = 2, hasRun = true, inventory = new InventoryState { hasShotgun = true, hasFreeze = true, revolverReserve = 31, medkits = 2 } }; old.consumed.Add("Level02_e10"); SaveSystem.Migrate(old); Check("salvamento antigo volta ao início do setor com tudo", old.version == 2 && old.level == 2 && old.checkpoint == "" && old.consumed.Count == 0 && old.inventory.revolverReserve == 31 && old.levelStart.hasFreeze && old.levelStart.medkits == 2);
+        }
+
+        /// <summary>Abre uma cópia de um salvamento antigo de verdade e continua o jogo.</summary>
+        IEnumerator Migrated()
+        {
+            string json = System.IO.File.ReadAllText(AutoTestArgs.Get("-savefile", "")); var raw = JsonUtility.FromJson<SaveData>(json); SaveSystem.LoadText(json); GameManager.I.Continue(); yield return null;
+            float rt = Time.realtimeSinceStartup; while ((GameManager.I.Loading || LevelManager.I == null || !LevelManager.I.Ready) && Time.realtimeSinceStartup - rt < 30f) yield return null; yield return new WaitForSeconds(0.6f);
+            var p = PlayerRig.I; var a = raw.inventory; var b = p.inventory.Capture(); Info("antes: " + JsonUtility.ToJson(a)); Info("depois: " + JsonUtility.ToJson(b));
+            Check("mesmo setor", LevelManager.I.levelIndex == raw.level); Check("volta ao início do setor", Vector3.Distance(p.transform.position, LevelManager.I.playerStart.position) < 1f); Check("todos os inimigos presentes", Enemy.Active.Count == GameManager.EnemiesIn(raw.level), Enemy.Active.Count.ToString());
+            Check("armas, poderes e itens mantidos", a.hasShotgun == b.hasShotgun && a.hasLevitate == b.hasLevitate && a.hasFreeze == b.hasFreeze && b.health > 99f && b.medkits >= Mathf.Max(2, a.medkits) && b.potions >= Mathf.Max(2, a.potions) && a.revolverMag == b.revolverMag && b.revolverReserve >= Mathf.Max(24, a.revolverReserve) && a.shotgunMag == b.shotgunMag && a.shotgunReserve == b.shotgunReserve); yield return Shot("inicio");
         }
 
         /// <summary>Atravessa salas reais agachado, pela rota mais curta, e conta quem percebeu.</summary>
