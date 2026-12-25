@@ -59,6 +59,7 @@ namespace Abyssal
 
         public static void Save()
         {
+            if (AutoTestArgs.Active) return; // testes não alteram as preferências do jogador
             PlayerPrefs.SetString(Key, JsonUtility.ToJson(I));
             PlayerPrefs.Save();
             Changed?.Invoke();

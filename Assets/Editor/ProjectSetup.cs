@@ -103,7 +103,7 @@ namespace Abyssal.EditorTools
                 AssetDatabase.CreateAsset(v, vp);
                 var b = v.Add<Bloom>(true); b.threshold.Override(1.05f); b.intensity.Override(0.55f); b.scatter.Override(0.55f); b.highQualityFiltering.Override(false); b.maxIterations.Override(4);
                 var t = v.Add<Tonemapping>(true); t.mode.Override(TonemappingMode.Neutral);
-                var c = v.Add<ColorAdjustments>(true); c.postExposure.Override(0.35f); c.contrast.Override(8f); c.saturation.Override(4f);
+                var c = v.Add<ColorAdjustments>(true); c.postExposure.Override(0.75f); c.contrast.Override(8f); c.saturation.Override(4f);
                 foreach (var comp in v.components) AssetDatabase.AddObjectToAsset(comp, v);
                 EditorUtility.SetDirty(v);
             }

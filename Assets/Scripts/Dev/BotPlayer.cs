@@ -115,7 +115,7 @@ namespace Abyssal
                 var gc = goalT.GetComponentInChildren<Collider>();
                 Aim(gc != null ? gc.bounds.center : goalT.position, Vector2.zero);
                 if (rig.interaction.Target != null && Time.time > pickAt) { pickAt = Time.time + 0.4f; GameInput.Bot.Press(GameInput.Interact); }
-                if (dist > 1.1f) GameInput.Bot.move = Local(goal - me) * 0.5f;
+                if (dist > (rig.interaction.Target == null ? 0.3f : 1.1f)) GameInput.Bot.move = Local(goal - me) * 0.5f;
                 Watch(false); return;
             }
             Vector3 next = goal;

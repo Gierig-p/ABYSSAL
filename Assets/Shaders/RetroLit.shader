@@ -98,10 +98,12 @@ Shader "Abyssal/RetroLit"
                 s.specular += ice * 0.7; s.gloss = lerp(s.gloss, 34.0, ice);
 
                 float3 diff, spec; AbyssLighting(s, diff, spec);
+                // O clarão do cano fica colado nas mãos: sem teto, elas viram uma mancha branca.
+                if (_ViewModel > 0.5) { diff = min(diff, 1.5); spec = min(spec, 0.8); }
                 float3 ambient = SampleSH(n);
                 float fres = pow(1.0 - saturate(dot(n, v)), 4.0);
                 float3 col = albedo * (diff + ambient) + spec;
-                col += ambient * puddle * fres * 1.6;
+                col += ambient * puddle * fres * float3(0.12, 0.34, 0.42);
                 col += float3(0.25, 0.6, 0.85) * ice * fres * (0.25 + dot(diff, 0.33));
                 col += SAMPLE_TEXTURE2D(_EmissionMap, sampler_EmissionMap, i.uv).rgb * _EmissionColor.rgb;
                 if (_Electrify > 0.001)

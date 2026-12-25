@@ -31,6 +31,8 @@ namespace Abyssal
             agent.avoidancePriority = Random.Range(30, 70);
         }
         void OnEnable() { lastPos = transform.position; }
+        // No prefab o agente vem desligado: criado junto com a cena, ele nasceria antes da malha de navegação.
+        void Start() { if (mode == Mode.Ground && enemy.Alive) agent.enabled = true; }
 
         bool CanUse => mode == Mode.Ground && agent.enabled && agent.isOnNavMesh;
 

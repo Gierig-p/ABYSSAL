@@ -38,6 +38,8 @@ namespace Abyssal
         public int version = 1;
         public int level = 1;
         public string checkpoint = "";
+        /// <summary>Mortes seguidas no checkpoint atual; aumenta a ajuda na volta.</summary>
+        public int deathsHere;
         public int objective;
         public int highestLevel = 1;
         public InventoryState inventory = new InventoryState();

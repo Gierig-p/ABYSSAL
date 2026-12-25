@@ -76,11 +76,14 @@ namespace Abyssal
                 if (resume)
                 {
                     // Voltar da morte sem nenhum recurso criaria um ciclo sem saída.
-                    save.inventory.medkits = Mathf.Max(save.inventory.medkits, 1); save.inventory.potions = Mathf.Max(save.inventory.potions, 1); save.inventory.revolverReserve = Mathf.Max(save.inventory.revolverReserve, 12);
+                    // Cada morte seguida no mesmo checkpoint aumenta um pouco o mínimo.
+                    int help = Mathf.Clamp(save.deathsHere - 1, 0, 2); var inv = save.inventory;
+                    inv.medkits = Mathf.Max(inv.medkits, 1 + help); inv.potions = Mathf.Max(inv.potions, 1 + help); inv.revolverReserve = Mathf.Max(inv.revolverReserve, 12 + 6 * help);
+                    if (inv.hasShotgun) inv.shotgunReserve = Mathf.Max(inv.shotgunReserve, 6 * help);
                 }
                 player.inventory.Restore(save.inventory);
                 // Evita ficar preso num checkpoint alcançado quase sem vida.
-                if (resume) player.vitals.Restore(Mathf.Max(player.vitals.Health, 75f), Mathf.Max(player.vitals.Mana, 60f));
+                if (resume) player.vitals.Restore(save.deathsHere > 1 ? 100f : Mathf.Max(player.vitals.Health, 75f), save.deathsHere > 1 ? 100f : Mathf.Max(player.vitals.Mana, 60f));
             }
             else
             {
@@ -120,7 +123,7 @@ namespace Abyssal
             if (sandbox || Finished || c.id == lastCheckpoint || IsConsumed("cp:" + c.id) || !PlayerRig.I.vitals.Alive) return;
             lastCheckpoint = c.id; Consume("cp:" + c.id);
             var s = SaveSystem.Current;
-            s.level = levelIndex; s.checkpoint = c.id; s.inventory = PlayerRig.I.inventory.Capture();
+            s.level = levelIndex; s.checkpoint = c.id; s.deathsHere = 0; s.inventory = PlayerRig.I.inventory.Capture();
             s.levelStats = Stats.Clone(); s.consumed = new List<string>(consumed); s.hasRun = true;
             SaveSystem.Write();
             GameEvents.RaiseNotify("PROGRESSO SALVO"); AudioManager.PlayUI("checkpoint");

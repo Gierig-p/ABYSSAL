@@ -41,7 +41,7 @@ namespace Abyssal
             AudioListener.volume = 0f;
             yield return null; yield return null;
             string m = AutoTestArgs.Mode;
-            IEnumerator run = m == "arena" ? Arena() : m == "level1" ? Level(1) : m == "level2" ? Level(2) : m == "menu" ? Menu() : m == "ending" ? Ending() : m == "tour1" ? Tour(1) : m == "tour2" ? Tour(2) : m == "tour0" || m == "touror" ? Tour(0) : Perf();
+            IEnumerator run = m == "arena" ? Arena() : m == "level1" ? Level(1) : m == "level2" ? Level(2) : m == "menu" ? Menu() : m == "ending" ? Ending() : m == "items" ? Items() : m == "tour1" ? Tour(1) : m == "tour2" ? Tour(2) : m == "tour0" || m == "touror" ? Tour(0) : Perf();
             yield return StartCoroutine(run);
             Finish();
         }
@@ -182,7 +182,20 @@ namespace Abyssal
             sampling = false; TimeController.TestScale = 1f; st ??= LevelManager.I != null ? LevelManager.I.Stats : new RunStats();
             Check("fase concluída pelo jogador automático", finished, status); Info("tempo " + (Time.time - t0).ToString("0") + " s, mortes " + deaths + ", abates " + st.kills + ", headshots " + st.headshots + ", precisão " + st.Accuracy.ToString("P0") + ", dano sofrido " + st.damageTaken.ToString("0") + ", poderes " + st.powersUsed + ", travadas " + (stuck + (bot != null ? bot.Stuck : 0)));
             Check("todos os inimigos eliminados", st.kills >= count.total, st.kills + "/" + count.total); if (speed <= 1.01f) { FrameReport("fase " + n, out float avg, out _); Check("média acima de 60 FPS", avg >= 60f); }
-            if (finished) { yield return new WaitForSeconds(3f); yield return Shot("conclusao"); }
+            if (!finished) yield break;
+            if (n == 1)
+            {
+                yield return new WaitForSecondsRealtime(3f); yield return Shot("conclusao");
+                var kept = JsonUtility.ToJson(SaveSystem.Current.inventory); Check("fase 2 liberada no salvamento", SaveSystem.Current.level == 2 && SaveSystem.Current.highestLevel == 2);
+                GameManager.I.Continue(); rt = Time.realtimeSinceStartup;
+                while ((SceneManager.GetActiveScene().name != GameManager.Level2 || GameManager.I.Loading || LevelManager.I == null || !LevelManager.I.Ready) && Time.realtimeSinceStartup - rt < 30f) yield return null;
+                var got = PlayerRig.I != null ? JsonUtility.ToJson(PlayerRig.I.inventory.Capture()) : ""; Check("inventário segue para a fase 2", got == kept, got == kept ? "" : kept + " | " + got);
+            }
+            else
+            {
+                rt = Time.realtimeSinceStartup; while (SceneManager.GetActiveScene().name != GameManager.EndingScene && Time.realtimeSinceStartup - rt < 20f) yield return null;
+                Check("encerramento aberto ao embarcar", SceneManager.GetActiveScene().name == GameManager.EndingScene); yield return new WaitForSecondsRealtime(3f); yield return Shot("conclusao");
+            }
         }
 
         /// <summary>Fotografa pontos fixos da fase, em altura de jogador, sem inimigos ativos.</summary>
@@ -217,6 +230,30 @@ namespace Abyssal
         {
             SaveSystem.Current.previousStats = new RunStats { time = 730f, kills = 75, headshots = 31, shots = 160, hits = 108, powersUsed = 22, secrets = 4, deaths = 1 };
             GameManager.I.Load(GameManager.EndingScene); yield return new WaitForSeconds(2f); for (int i = 0; i < 6; i++) { yield return Shot("final"); yield return new WaitForSeconds(4.6f); } yield return new WaitForSeconds(4f); yield return Shot("final_tela"); Check("cena final", SceneManager.GetActiveScene().name == GameManager.EndingScene);
+        }
+
+        /// <summary>Entra em cada área secreta e coleta cada item das duas fases.</summary>
+        IEnumerator Items()
+        {
+            foreach (var scene in new[] { GameManager.Level1, GameManager.Level2 })
+            {
+                SaveSystem.NewGame(); SaveSystem.Current.level = scene == GameManager.Level1 ? 1 : 2;
+                yield return LoadGame(scene); Clear(); GameInput.Bot.active = true; var p = PlayerRig.I; p.vitals.Invulnerable = true; yield return null;
+                var count = new Dictionary<ItemKind, int>(); foreach (var it in FindObjectsByType<Pickup>(FindObjectsSortMode.None)) if (!it.requireInteract) { count.TryGetValue(it.kind, out int c); count[it.kind] = c + 1; }
+                var areas = FindObjectsByType<SecretArea>(FindObjectsSortMode.None); int before = LevelManager.I.Stats.secrets;
+                foreach (var s in areas) { p.Teleport(s.GetComponent<Collider>().bounds.center - Vector3.up * 0.8f, 0f); yield return new WaitForSeconds(0.35f); yield return Shot(scene + "_segredo"); }
+                Check("segredos contados " + scene, areas.Length == 3 && LevelManager.I.Stats.secrets - before == areas.Length, (LevelManager.I.Stats.secrets - before) + "/" + areas.Length);
+                var left = new List<string>();
+                foreach (var it in FindObjectsByType<Pickup>(FindObjectsSortMode.None))
+                {
+                    if (it == null || it.requireInteract) continue;
+                    p.inventory.Restore(new InventoryState { medkits = 0, potions = 0, revolverMag = 0, revolverReserve = 0, hasShotgun = true }); string where = it.kind + " " + it.transform.position;
+                    p.Teleport(it.transform.position + Vector3.up * 0.1f, 0f); for (float t = 0; t < 0.6f && it != null; t += Time.deltaTime) yield return null;
+                    if (it != null) left.Add(where);
+                }
+                var parts = new List<string>(); foreach (var kv in count) parts.Add(kv.Key + " " + kv.Value);
+                Check("todos os itens coletáveis " + scene, left.Count == 0, left.Count == 0 ? string.Join(", ", parts) : "sobraram " + string.Join("; ", left));
+            }
         }
 
         IEnumerator Perf()

@@ -83,7 +83,7 @@ namespace Abyssal
         void Begin(int level, InventoryState inv)
         {
             var s = SaveSystem.Current;
-            s.level = level; s.checkpoint = ""; s.consumed.Clear(); s.levelStats = new RunStats(); s.inventory = inv; s.levelStart = inv; s.hasRun = true;
+            s.level = level; s.checkpoint = ""; s.deathsHere = 0; s.consumed.Clear(); s.levelStats = new RunStats(); s.inventory = inv; s.levelStart = inv; s.hasRun = true;
             s.highestLevel = Mathf.Max(s.highestLevel, level);
             SaveSystem.Write();
             Load(level == 2 ? Level2 : Level1);
@@ -103,7 +103,9 @@ namespace Abyssal
         {
             if (LevelManager.I != null && !LevelManager.I.sandbox)
             {
-                SaveSystem.Current.levelStats.deaths++; SaveSystem.Write();
+                var kept = SaveSystem.Current.levelStats; kept.deaths++; SaveSystem.Current.deathsHere++;
+                // O tempo e o dano da tentativa perdida contam no resultado final.
+                kept.time = LevelManager.I.Stats.time; kept.damageTaken = LevelManager.I.Stats.damageTaken; SaveSystem.Write();
             }
             StartCoroutine(DeathFlow());
         }
@@ -124,13 +126,13 @@ namespace Abyssal
                 s.previousStats = lm.Stats.Clone();
                 // O inventário restante segue para a segunda fase.
                 var inv = PlayerRig.I.inventory.Capture();
-                s.level = 2; s.checkpoint = ""; s.consumed.Clear(); s.levelStats = new RunStats(); s.inventory = inv; s.levelStart = inv; s.highestLevel = 2;
+                s.level = 2; s.checkpoint = ""; s.deathsHere = 0; s.consumed.Clear(); s.levelStats = new RunStats(); s.inventory = inv; s.levelStart = inv; s.highestLevel = 2;
                 SaveSystem.Write();
                 StartCoroutine(FinishFlow());
             }
             else
             {
-                s.previousStats.Add(lm.Stats); s.levelStats = new RunStats(); s.checkpoint = ""; s.consumed.Clear(); s.hasRun = false; s.level = 1; s.highestLevel = 2;
+                s.previousStats.Add(lm.Stats); s.levelStats = new RunStats(); s.checkpoint = ""; s.deathsHere = 0; s.consumed.Clear(); s.hasRun = false; s.level = 1; s.highestLevel = 2;
                 SaveSystem.Write();
                 Load(EndingScene);
             }

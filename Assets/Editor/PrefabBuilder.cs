@@ -224,7 +224,7 @@ namespace Abyssal.EditorTools
             go.layer = Layers.Enemy;
             var cap = go.AddComponent<CapsuleCollider>(); cap.height = height; cap.radius = radius; cap.center = Vector3.up * height * .5f;
             var rb = go.AddComponent<Rigidbody>(); rb.isKinematic = true; rb.useGravity = false;
-            var ag = go.AddComponent<NavMeshAgent>(); ag.height = height; ag.radius = radius; ag.speed = d.chaseSpeed; ag.stoppingDistance = 0f; ag.obstacleAvoidanceType = ObstacleAvoidanceType.LowQualityObstacleAvoidance; ag.autoTraverseOffMeshLink = true;
+            var ag = go.AddComponent<NavMeshAgent>(); ag.enabled = false; ag.height = height; ag.radius = radius; ag.speed = d.chaseSpeed; ag.stoppingDistance = 0f; ag.obstacleAvoidanceType = ObstacleAvoidanceType.LowQualityObstacleAvoidance; ag.autoTraverseOffMeshLink = true;
             var e = go.AddComponent<Enemy>(); e.data = d; e.move = go.AddComponent<EnemyLocomotion>(); e.move.agent = ag; e.move.bodyHeight = height; e.move.bodyRadius = radius; e.ragdoll = go.AddComponent<EnemyRagdoll>(); go.AddComponent<EnemySenses>(); return e;
         }
         static GameObject Weapon(string model, Transform socket) { var w = ModelLib.Build(model, true); w.transform.SetParent(socket, false); return w; }

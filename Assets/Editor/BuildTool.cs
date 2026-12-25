@@ -35,6 +35,9 @@ namespace Abyssal.EditorTools
             EditorBuildSettings.scenes = l.ToArray(); Directory.CreateDirectory(Path.GetDirectoryName(path));
             var r = BuildPipeline.BuildPlayer(new BuildPlayerOptions { scenes = Array.ConvertAll(l.ToArray(), x => x.path), locationPathName = path, target = BuildTarget.StandaloneWindows64, options = opt });
             Debug.Log("[BUILD] " + r.summary.result + " " + r.summary.totalSize / 1048576 + " MB em " + r.summary.totalTime.TotalSeconds.ToString("0") + " s, erros " + r.summary.totalErrors); if (r.summary.result != BuildResult.Succeeded) throw new Exception("Build falhou");
+            // As licenças das fontes acompanham o executável.
+            string outDir = Path.Combine(Path.GetDirectoryName(path), "Licencas"); Directory.CreateDirectory(outDir); foreach (var f in Directory.GetFiles("Docs/Licencas")) File.Copy(f, Path.Combine(outDir, Path.GetFileName(f)), true);
+            File.Copy("Docs/LICENCAS_E_FONTES.md", Path.Combine(outDir, "LICENCAS_E_FONTES.md"), true); File.Copy("README.md", Path.Combine(Path.GetDirectoryName(path), "LEIA-ME.md"), true);
         }
     }
 }
