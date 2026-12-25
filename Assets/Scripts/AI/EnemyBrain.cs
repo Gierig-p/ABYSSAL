@@ -157,7 +157,7 @@ namespace Abyssal
                 if (o == this || !o.Enemy.Alive || o.Held || o.Senses.Alerted) continue;
                 bool same = squad != "" && o.squad == squad;
                 // O grito só alcança quem está por perto; paredes o abafam pela metade.
-                float reach = same ? 12f : 8f, d = Vector3.Distance(o.transform.position, transform.position);
+                float reach = same ? 11f : 7f, d = Vector3.Distance(o.transform.position, transform.position);
                 if (d > reach || (d > reach * 0.5f && Muffled(Enemy.HeadPosition, o.Enemy.HeadPosition))) continue;
                 Vector2 e = Random.insideUnitCircle * 1.5f;
                 o.StartCoroutine(o.HearShout(Senses.LastKnown + new Vector3(e.x, 0f, e.y), Random.Range(0.45f, 1.5f)));
@@ -168,7 +168,7 @@ namespace Abyssal
         {
             yield return new WaitForSeconds(delay);
             if (!Enemy.Alive || Senses.Alerted || Enemy.Incapacitated) yield break;
-            Senses.Alerted = true; Senses.Inform(pos);
+            Senses.Alerted = true; Senses.Inform(pos); NextAttack = Mathf.Max(NextAttack, Time.time + Random.Range(0.5f, 1.1f));
             Set(EnemyStateId.Chase);
         }
 
@@ -180,7 +180,7 @@ namespace Abyssal
             float d = Vector3.Distance(pos, transform.position), r = radius * Enemy.data.hearingMultiplier * (asleep ? 0.8f : 1f);
             if (d > r) return;
             // Paredes abafam o som.
-            if (d > r * 0.42f && Muffled(pos + Vector3.up, Enemy.HeadPosition)) return;
+            if (d > r * 0.3f && Muffled(pos + Vector3.up, Enemy.HeadPosition)) return;
             float err = Mathf.Lerp(0.3f, 4f, d / r);
             Vector2 e = Random.insideUnitCircle * err;
             NoisePoint = pos + new Vector3(e.x, 0f, e.y); NoiseRadius = radius;

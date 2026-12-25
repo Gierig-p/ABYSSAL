@@ -11,7 +11,7 @@ namespace Abyssal
     public class BotPlayer : MonoBehaviour
     {
         public float turnSpeed = 300f, aimError = 1.6f, reaction = 0.28f, headChance = 0.35f;
-        public bool fight = true, travel = true, usePowers = true, hunt = true;
+        public bool fight = true, travel = true, usePowers = true, hunt = true, sneak;
         public Vector3? forcedGoal;
         public string Status { get; private set; } = "";
         public int Stuck { get; private set; }
@@ -128,7 +128,7 @@ namespace Abyssal
             Vector2 mv = Local(next - me);
             if (Time.time < unstickUntil) { mv = new Vector2(strafe, 0.4f); if (Random.value < 0.05f) GameInput.Bot.Press(GameInput.Jump); }
             GameInput.Bot.move = Vector2.ClampMagnitude(mv, 1f);
-            GameInput.Bot.run = dist > 9f && path.corners.Length < 5;
+            GameInput.Bot.run = !sneak && dist > 9f && path.corners.Length < 5; GameInput.Bot.crouch = sneak;
             Watch(true);
         }
         Vector2 Local(Vector3 world) { Vector3 l = rig.transform.InverseTransformDirection(MathUtil.Flat(world)).normalized; return new Vector2(l.x, l.z); }

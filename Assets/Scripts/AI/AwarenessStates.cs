@@ -78,7 +78,7 @@ namespace Abyssal
     {
         float wait;
         public AlertState(EnemyBrain b) : base(b) { }
-        protected override void Enter() { M.Stop(); bool was = S.Alerted; b.Engage(true); wait = was ? 0.1f : Random.Range(0.2f, 0.45f); A.Aim = b.IsRanged ? 0.7f : 0.4f; A.Crouch = false; }
+        protected override void Enter() { M.Stop(); bool was = S.Alerted; b.Engage(true); if (!was) b.NextAttack = Mathf.Max(b.NextAttack, Time.time + Random.Range(0.7f, 1.3f)); wait = was ? 0.1f : Random.Range(0.2f, 0.45f); A.Aim = b.IsRanged ? 0.7f : 0.4f; A.Crouch = false; }
         protected override void Tick(float dt)
         {
             A.AimPoint = S.LastKnown + Vector3.up * 1.2f; M.Face(S.LastKnown);

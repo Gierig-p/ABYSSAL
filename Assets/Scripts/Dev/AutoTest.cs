@@ -41,7 +41,7 @@ namespace Abyssal
             AudioListener.volume = 0f;
             yield return null; yield return null;
             string m = AutoTestArgs.Mode;
-            IEnumerator run = m == "arena" ? Arena() : m == "level1" ? Level(1) : m == "level2" ? Level(2) : m == "menu" ? Menu() : m == "ending" ? Ending() : m == "items" ? Items() : m == "reload" ? Reload() : m == "blast" ? Blast() : m == "rifle" ? Rifle() : m == "stealth" ? Stealth() : m == "tour1" ? Tour(1) : m == "tour2" ? Tour(2) : m == "tour0" || m == "touror" ? Tour(0) : Perf();
+            IEnumerator run = m == "arena" ? Arena() : m == "level1" ? Level(1) : m == "level2" ? Level(2) : m == "menu" ? Menu() : m == "ending" ? Ending() : m == "items" ? Items() : m == "reload" ? Reload() : m == "blast" ? Blast() : m == "rifle" ? Rifle() : m == "stealth" ? Stealth() : m == "ghost" ? Ghost() : m == "tour1" ? Tour(1) : m == "tour2" ? Tour(2) : m == "tour0" || m == "touror" ? Tour(0) : Perf();
             yield return StartCoroutine(run);
             Finish();
         }
@@ -164,21 +164,30 @@ namespace Abyssal
             float limit = float.Parse(AutoTestArgs.Get("-limit", "900")); int deaths = 0; bool god = AutoTestArgs.Get("-god", "0") == "1";
             var count = LevelManager.I.EnemyCount(); Check("total de inimigos da fase", count.total == GameManager.EnemiesIn(n), count.total.ToString()); Check("todos os inimigos já estão na fase ao carregar", Enemy.Active.Count == count.total, Enemy.Active.Count.ToString());
             float t0 = Time.time, nextShot = 0f, nextLog = 0f; string status = ""; sampling = speed <= 1.01f; int stuck = 0; float lastFlagT = Time.time; string lastObj = "";
+            var hurt = new Dictionary<string, float>(); int leftWas = 999, maxAlert = 0; float byBlast = 0f;
+            void Took(float v, Vector3 src)
+            {
+                Enemy who = null; float bd = 2.5f; foreach (var e in FindObjectsByType<Enemy>(FindObjectsSortMode.None)) { float dd = Vector3.Distance(e.transform.position, src); if (dd < bd) { bd = dd; who = e; } }
+                string key = who != null ? who.data.displayName : "outro"; hurt.TryGetValue(key, out float o); hurt[key] = o + v; if (who == null) byBlast += v;
+            }
+            GameEvents.PlayerDamaged += Took; int Alert() { int c = 0; foreach (var e in Enemy.Active) if (e.Alive && e.brain.Senses.Alerted) c++; return c; }
             BotPlayer bot = null; GameManager gm = GameManager.I; bool finished = false; RunStats st = null;
             while (Time.time - t0 < limit)
             {
                 var p = PlayerRig.I;
                 if (LevelManager.I != null && LevelManager.I.Finished) { finished = true; st = LevelManager.I.Stats; break; }
                 if (gm.Loading || p == null || LevelManager.I == null || !LevelManager.I.Ready) { yield return null; continue; }
-                if (!p.vitals.Alive) { deaths++; Info("morte em " + (Time.time - t0).ToString("0") + " s; objetivo: " + LevelManager.I.CurrentObjective); if (bot != null) { stuck += bot.Stuck; Destroy(bot); bot = null; } yield return Shot("morte"); if (deaths > 6) break; yield return new WaitForSeconds(2.2f); gm.ReloadCheckpoint(); yield return new WaitForSeconds(1.5f); continue; }
+                if (!p.vitals.Alive) { deaths++; { string parts = ""; foreach (var h in hurt) parts += " " + h.Key + " " + h.Value.ToString("0"); Info("morte em " + (Time.time - t0).ToString("0") + " s em " + p.transform.position.ToString("0") + "; alertas " + Alert() + "; dano acumulado:" + parts + "; objetivo: " + LevelManager.I.CurrentObjective); lastFlagT = Time.time; } if (bot != null) { stuck += bot.Stuck; Destroy(bot); bot = null; } yield return Shot("morte"); if (deaths > 6) break; yield return new WaitForSeconds(2.2f); gm.ReloadCheckpoint(); yield return new WaitForSeconds(1.5f); continue; }
                 if (bot == null) { bot = p.gameObject.AddComponent<BotPlayer>(); bot.aimError = float.Parse(AutoTestArgs.Get("-aim", "1.6"), System.Globalization.CultureInfo.InvariantCulture); }
                 if (god) p.vitals.Restore(100f, p.vitals.Mana);
                 if (LevelManager.I.CurrentObjective != lastObj) { lastObj = LevelManager.I.CurrentObjective; lastFlagT = Time.time; Info((Time.time - t0).ToString("0") + " s: " + lastObj); }
+                { int l = LevelManager.I.EnemyCount().left; if (l != leftWas) { leftWas = l; lastFlagT = Time.time; } maxAlert = Mathf.Max(maxAlert, Alert()); }
                 if (Time.time - lastFlagT > 170f) { Info("sem progresso há 170 s: " + bot.Status + " em " + p.transform.position); break; }
                 if (Time.time > nextLog) { nextLog = Time.time + 15f; Info("t=" + (Time.time - t0).ToString("0") + " vida " + p.vitals.Health.ToString("0") + " mana " + p.vitals.Mana.ToString("0") + " bala " + p.inventory.Reserve(WeaponKind.Revolver) + "/" + p.inventory.Reserve(WeaponKind.Shotgun) + " kit " + p.inventory.Medkits + " poc " + p.inventory.Potions + " vivos " + LevelManager.I.EnemyCount().left + " | " + bot.Status + " @" + p.transform.position.ToString("0")); }
                 if (Time.time > nextShot) { nextShot = Time.time + 11f * speed; yield return Shot("jogo"); }
                 yield return null;
             }
+            GameEvents.PlayerDamaged -= Took; { string parts = ""; foreach (var h in hurt) parts += " " + h.Key + " " + h.Value.ToString("0"); Info("dano por origem:" + parts + "; máximo de alertas ao mesmo tempo " + maxAlert); }
             sampling = false; TimeController.TestScale = 1f; st ??= LevelManager.I != null ? LevelManager.I.Stats : new RunStats();
             Check("fase concluída pelo jogador automático", finished, status); Info("tempo " + (Time.time - t0).ToString("0") + " s, mortes " + deaths + ", abates " + st.kills + ", headshots " + st.headshots + ", precisão " + st.Accuracy.ToString("P0") + ", dano sofrido " + st.damageTaken.ToString("0") + ", poderes " + st.powersUsed + ", travadas " + (stuck + (bot != null ? bot.Stuck : 0)));
             Check("todos os inimigos eliminados", st.kills >= count.total, st.kills + "/" + count.total); if (speed <= 1.01f) { FrameReport("fase " + n, out float avg, out _); Check("média acima de 60 FPS", avg >= 60f); }
@@ -257,6 +266,24 @@ namespace Abyssal
             yield return Reset(at); g = Put(EnemyKind.Deformado, at + fwd * 6f, -fwd); g.brain.Held = true; yield return AimAt(p.EyePosition - fwd * 5f); yield return Click(); yield return new WaitForSeconds(1.5f); bool still = !g.brain.Senses.Alerted && g.brain.State == EnemyStateId.Idle; g.brain.Release(); yield return null; Check("defesa: espera trancado e sai no alarme", still && g.brain.State == EnemyStateId.Chase, g.brain.State.ToString());
             // Salvamento antigo.
             var old = new SaveData { version = 1, level = 2, checkpoint = "galeria", highestLevel = 2, hasRun = true, inventory = new InventoryState { hasShotgun = true, hasFreeze = true, revolverReserve = 31, medkits = 2 } }; old.consumed.Add("Level02_e10"); SaveSystem.Migrate(old); Check("salvamento antigo volta ao início do setor com tudo", old.version == 2 && old.level == 2 && old.checkpoint == "" && old.consumed.Count == 0 && old.inventory.revolverReserve == 31 && old.levelStart.hasFreeze && old.levelStart.medkits == 2);
+        }
+
+        /// <summary>Atravessa salas reais agachado, pela rota mais curta, e conta quem percebeu.</summary>
+        IEnumerator Ghost()
+        {
+            GameInput.Bot.active = true;
+            foreach (var (level, name, from, to) in new[] { (1, "enfermaria", new Vector3(-2f, 0.1f, 1f), new Vector3(0f, 0.1f, 15f)), (1, "refeitório", new Vector3(29.4f, 0.1f, 56f), new Vector3(36.2f, 0.1f, 45.2f)), (1, "máquinas", new Vector3(36.2f, -2.9f, 32f), new Vector3(27f, -2.9f, 24f)), (2, "transferência", new Vector3(0f, 0.1f, 1f), new Vector3(-1.6f, 0.1f, 17.4f)), (2, "galeria", new Vector3(4f, 0.1f, 17.6f), new Vector3(4f, 0.1f, 49f)) })
+            {
+                int clean = 0, tries = 4; string log = "";
+                for (int i = 0; i < tries; i++)
+                {
+                    SaveSystem.NewGame(); GameManager.I.StartLevel(level); yield return null; float rt = Time.realtimeSinceStartup; while ((GameManager.I.Loading || LevelManager.I == null || !LevelManager.I.Ready) && Time.realtimeSinceStartup - rt < 30f) yield return null;
+                    TimeController.TestScale = 4f; var p = PlayerRig.I; p.vitals.Invulnerable = true; GameInput.Bot.active = true; GameInput.Bot.crouch = true; yield return new WaitForSeconds(0.3f + i * 1.7f); p.Teleport(from, 0f); var bot = p.gameObject.AddComponent<BotPlayer>(); bot.fight = false; bot.sneak = true; bot.forcedGoal = to; float t0 = Time.time; int seen = 0; string who = "";
+                    while (Time.time - t0 < 40f && Vector3.Distance(MathUtil.Flat(p.transform.position), MathUtil.Flat(to)) > 1.4f) { foreach (var e in Enemy.Active) if (e.Alive && e.brain.Senses.Alerted && !who.Contains(e.id)) { who += " " + e.id; seen++; } yield return null; }
+                    if (seen == 0 && Time.time - t0 < 40f) clean++; log += " [" + (Time.time - t0).ToString("0") + " s," + (who == "" ? " ninguém" : who.Replace("Level0", "")) + "]"; Destroy(bot); yield return null; TimeController.TestScale = 1f;
+                }
+                Info(name + ": " + clean + "/" + tries + " travessias sem ser notado" + log); Check("dá para atravessar sem ser notado: " + name, clean > 0, clean + "/" + tries);
+            }
         }
 
         /// <summary>Fuzil: dano em cada inimigo, atravessar corpos, troca de arma e ferrolho com a outra mão livre.</summary>
