@@ -1,5 +1,8 @@
 # Pendências e problemas conhecidos
 
+## Corrigido após a primeira partida do autor
+- [x] Setor 2, Galeria panorâmica: a escada lateral do mezanino ficava na frente da porta da Eclusa central. Foi para o meio da lateral. A montagem das fases agora acusa qualquer porta obstruída (`LevelKit.Clearance`).
+
 ## Precisa de uma pessoa
 - [ ] Jogar as duas fases do começo ao fim. Todos os testes foram feitos por um jogador automático, que não explora e não julga sensação de tiro, medo nem clareza.
 - [ ] Ouvir o áudio. Os arquivos foram verificados (nenhum mudo ou saturado), mas ninguém ouviu a mixagem.

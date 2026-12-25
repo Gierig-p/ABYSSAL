@@ -481,13 +481,27 @@ namespace Abyssal.EditorTools
             if (nav)
             {
                 var sf = new GameObject("Navegacao").AddComponent<NavMeshSurface>(); sf.transform.SetParent(root); sf.collectObjects = CollectObjects.All; sf.useGeometry = NavMeshCollectGeometry.PhysicsColliders; sf.layerMask = 1 << 0; Physics.SyncTransforms(); sf.BuildNavMesh(); string np = dir + "/" + scene + "_Nav.asset"; AssetDatabase.DeleteAsset(np); if (sf.navMeshData == null) problems.Add("NavMesh vazio"); else AssetDatabase.CreateAsset(sf.navMeshData, np);
-                Validate(); Covers();
+                Validate(); Clearance(); Covers();
             }
             string sp = "Assets/Scenes/" + scene + ".unity"; EditorSceneManager.SaveScene(EditorSceneManager.GetActiveScene(), sp);
             if (occlusion) { StaticOcclusionCulling.smallestOccluder = 2.5f; StaticOcclusionCulling.smallestHole = .3f; StaticOcclusionCulling.backfaceThreshold = 100f; if (!StaticOcclusionCulling.Compute()) problems.Add("oclusão falhou"); EditorSceneManager.SaveScene(EditorSceneManager.GetActiveScene(), sp); }
             AssetDatabase.SaveAssets(); int en = Object.FindObjectsByType<Enemy>(FindObjectsInactive.Include, FindObjectsSortMode.None).Length;
             Debug.Log("[KIT] " + scene + ": salas " + rooms.Count + ", inimigos " + en + ", luzes " + Object.FindObjectsByType<Light>(FindObjectsSortMode.None).Length + ", renderizadores " + Object.FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None).Length + ", oclusão " + (File.Exists("Assets/Scenes/" + scene + "/OcclusionCullingData.asset") ? new FileInfo("Assets/Scenes/" + scene + "/OcclusionCullingData.asset").Length / 1024 : 0) + " KB, problemas " + problems.Count);
             foreach (var p in problems) Debug.Log("[KIT] ! " + p); return problems;
+        }
+        /// <summary>Nada sólido (escada, corrimão, móvel) pode ficar logo à frente de uma porta, em nenhum dos dois lados.</summary>
+        void Clearance()
+        {
+            Physics.SyncTransforms(); int n = 0;
+            foreach (var d in Object.FindObjectsByType<Door>(FindObjectsSortMode.None))
+                foreach (int side in new[] { -1, 1 })
+                {
+                    n++; var t = d.transform; Vector3 c = t.position + t.forward * side * 1.1f + Vector3.up * 1.15f; var found = new HashSet<string>();
+                    foreach (var h in Physics.OverlapBox(c, new Vector3(.95f, .85f, .6f), t.rotation, ~0, QueryTriggerInteraction.Ignore))
+                        if (!h.transform.IsChildOf(t) && h.attachedRigidbody == null && h.GetComponentInParent<Enemy>() == null) found.Add(h.name + " " + h.bounds.center.ToString("0.0"));
+                    if (found.Count > 0) problems.Add("porta obstruída: " + d.name + " em " + t.position.ToString("0.0") + " por " + string.Join(", ", found));
+                }
+            Debug.Log("[KIT] frentes de porta verificadas " + n);
         }
         void Covers()
         {
