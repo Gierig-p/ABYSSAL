@@ -13,12 +13,13 @@ namespace Abyssal.EditorTools
 
         static FirstOpen()
         {
-            if (!Application.isBatchMode && !SessionState.GetBool("Abyssal.FirstOpen", false)) EditorApplication.delayCall += Open;
+            if (!Application.isBatchMode && !SessionState.GetBool("Abyssal.FirstOpen", false)) EditorApplication.update += Open;
         }
 
         static void Open()
         {
-            SessionState.SetBool("Abyssal.FirstOpen", true);
+            if (EditorApplication.isCompiling || EditorApplication.isUpdating) return;
+            EditorApplication.update -= Open; SessionState.SetBool("Abyssal.FirstOpen", true);
             var s = EditorSceneManager.GetActiveScene();
             if (!EditorApplication.isPlayingOrWillChangePlaymode && s.path == "" && !s.isDirty && File.Exists(Menu)) EditorSceneManager.OpenScene(Menu);
         }
