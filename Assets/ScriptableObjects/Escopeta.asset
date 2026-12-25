@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 30b2a16de2b4c57409083c7b60ea3be1, type: 3}
+  m_Name: Escopeta
+  m_EditorClassIdentifier: Abyssal::Abyssal.WeaponData
+  kind: 1
+  displayName: ESCOPETA DE ALAVANCA
+  damage: 14
+  pellets: 10
+  headshotMultiplier: 2
+  impactForce: 9
+  magazine: 6
+  maxReserve: 36
+  fireInterval: 0.9
+  reloadTime: 0.55
+  effectiveRange: 8
+  maxRange: 45
+  minDamageFraction: 0.12
+  spread: 3.4
+  moveSpread: 0.8
+  recoilPitch: 6.4
+  recoilYaw: 1.6
+  recoilRecovery: 6.5
+  cameraShake: 0.5
+  noiseRadius: 40

@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4cdc88e5db0a8d8459d34541f210c430, type: 3}
+  m_Name: Mare Gravitacional
+  m_EditorClassIdentifier: Abyssal::Abyssal.AbilityData
+  kind: 1
+  displayName: "MAR\xC9 GRAVITACIONAL"
+  color: {r: 0.66, g: 0.28, b: 1, a: 1}
+  secondaryColor: {r: 1, g: 0.8, b: 0.35, a: 1}
+  manaCost: 30
+  damage: 0
+  duration: 3
+  range: 9
+  radius: 5
+  cooldown: 3
+  maxTargets: 8
+  levitateHeight: 1.8
+  fallDamage: 20
+  castDelay: 0.12
+  noiseRadius: 16

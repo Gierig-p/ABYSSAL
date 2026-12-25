@@ -111,12 +111,12 @@ namespace Abyssal
             float cast = Mathf.Clamp01(1f - castT / 0.4f);
             vein = Color.Lerp(vein, data.color, 1f - Mathf.Exp(-9f * dt));
             frost = MathUtil.Damp(frost, kind == AbilityKind.Freeze ? 0.85f : 0f, 5f, dt);
-            mpb.SetColor(VeinId, vein * (pulse * 1.3f + cast * 3.5f));
+            mpb.SetColor(VeinId, vein * (pulse * 0.6f + cast * 2.4f));
             mpb.SetFloat(FrostId, frost);
             foreach (var r in skin) r.SetPropertyBlock(mpb);
             if (iceCrystals.activeSelf != frost > 0.3f) iceCrystals.SetActive(frost > 0.3f);
             if (iceCrystals.activeSelf) iceCrystals.transform.localScale = Vector3.one * Mathf.InverseLerp(0.3f, 0.8f, frost);
-            glow.color = vein; glow.intensity = (0.5f * pulse + cast * 3f) * (GameSettings.I.flashes ? 1f : 0.5f);
+            glow.color = vein; glow.intensity = (0.22f * pulse + cast * 2f) * (GameSettings.I.flashes ? 1f : 0.5f);
 
             Vector3 W(Transform t) => rig.viewModel.ToWorldView(t.position);
             switch (kind)

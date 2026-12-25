@@ -20,11 +20,11 @@ namespace Abyssal
                 for (int i = 0; i < 4; i++)
                     if (Physics.Raycast(Origin, MathUtil.ConeDirection(Forward, coneAngle * 0.6f), out var h, data.range, Layers.World, QueryTriggerInteraction.Ignore)) DecalManager.Frost(h.point, h.normal, Random.Range(0.6f, 1.3f));
             }
-            for (int i = 0; i < 34; i++)
+            for (int i = 0; i < 26; i++)
             {
                 Vector3 d = MathUtil.ConeDirection(Forward, coneAngle);
                 float sp = Random.Range(9f, 24f);
-                Vfx.Frost(hand, d * sp, 0.6f, Mathf.Min(0.5f, reach / sp), 0.4f);
+                Vfx.Frost(hand, d * sp, 0.42f, Mathf.Min(0.5f, reach / sp), 0.2f);
                 if (i % 2 == 0) Vfx.Sparks(hand, d, 1, 18f, data.color);
             }
             DamageResult result = default;

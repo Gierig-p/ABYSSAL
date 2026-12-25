@@ -39,6 +39,7 @@ namespace Abyssal
         public void Activate(DamageInfo info, Hitbox hit, bool headshot, bool highImpact)
         {
             active = true;
+            if (TryGetComponent<CapsuleCollider>(out var body)) body.enabled = false;
             live.Add(this);
             settleAt = Time.time + 7f;
             Vector3 baseVel = enemy.move.LastVelocity;

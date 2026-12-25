@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4cdc88e5db0a8d8459d34541f210c430, type: 3}
+  m_Name: Sopro Congelante
+  m_EditorClassIdentifier: Abyssal::Abyssal.AbilityData
+  kind: 2
+  displayName: SOPRO CONGELANTE
+  color: {r: 0.6, g: 0.9, b: 1, a: 1}
+  secondaryColor: {r: 1, g: 1, b: 1, a: 1}
+  manaCost: 25
+  damage: 10
+  duration: 4
+  range: 12
+  radius: 2.5
+  cooldown: 2
+  maxTargets: 3
+  levitateHeight: 1.8
+  fallDamage: 20
+  castDelay: 0.1
+  noiseRadius: 16

@@ -41,7 +41,7 @@ namespace Abyssal
             AudioListener.volume = 0f;
             yield return null; yield return null;
             string m = AutoTestArgs.Mode;
-            IEnumerator run = m == "arena" ? Arena() : m == "level1" ? Level(1) : m == "level2" ? Level(2) : m == "menu" ? Menu() : m == "ending" ? Ending() : m == "tour1" ? Tour(1) : m == "tour2" ? Tour(2) : m == "touror" ? Tour(0) : Perf();
+            IEnumerator run = m == "arena" ? Arena() : m == "level1" ? Level(1) : m == "level2" ? Level(2) : m == "menu" ? Menu() : m == "ending" ? Ending() : m == "tour1" ? Tour(1) : m == "tour2" ? Tour(2) : m == "tour0" || m == "touror" ? Tour(0) : Perf();
             yield return StartCoroutine(run);
             Finish();
         }
@@ -200,7 +200,7 @@ namespace Abyssal
         {
             float rt = Time.realtimeSinceStartup; while (SceneManager.GetActiveScene().name != GameManager.Menu && Time.realtimeSinceStartup - rt < 20f) yield return null; yield return new WaitForSeconds(2.5f); yield return Shot("menu");
             Check("cena do menu", SceneManager.GetActiveScene().name == GameManager.Menu);
-            foreach (var label in AutoTestArgs.Get("-press", "OPÇÕES|VOLTAR|CRÉDITOS|VOLTAR|SELECIONAR FASE|VOLTAR").Split('|')) { bool ok = Push(label); Check("botão " + label, ok); yield return new WaitForSeconds(0.6f); yield return Shot("menu_" + label.Replace(' ', '_')); }
+            foreach (var label in AutoTestArgs.Get("-press", "CONFIGURAÇÕES|VÍDEO|CONTROLES|VOLTAR|CRÉDITOS|VOLTAR|SELEÇÃO DE FASE|VOLTAR").Split('|')) { bool ok = Push(label); Check("botão " + label, ok); yield return new WaitForSeconds(0.6f); yield return Shot("menu_" + label.Replace(' ', '_')); }
             SaveSystem.NewGame(); yield return LoadGame(GameManager.Level1); Check("novo jogo abre a fase 1", LevelManager.I != null && LevelManager.I.levelIndex == 1); GameManager.I.SetPause(true); yield return new WaitForSecondsRealtime(0.5f); yield return Shot("pausa"); Check("pausa congela o tempo", Time.timeScale == 0f); GameManager.I.SetPause(false); yield return null;
             // Salvamento: checkpoint, morte e retorno com o mesmo inventário.
             var cp = FindAnyObjectByType<Checkpoint>(); var p = PlayerRig.I; p.inventory.Collect(ItemKind.RevolverAmmo, 7); int res = p.inventory.Reserve(WeaponKind.Revolver); LevelManager.I.ReachCheckpoint(cp); Check("checkpoint gravado", SaveSystem.Current.checkpoint == cp.id); p.vitals.Damage(999f, p.transform.position + Vector3.forward, DamageType.Melee); yield return new WaitForSeconds(2.6f); yield return Shot("morte"); Check("jogador morreu", !p.vitals.Alive);

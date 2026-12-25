@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 06bb04e4c22eea449b7c2418dd53ddeb, type: 3}
+  m_Name: Kit Medico
+  m_EditorClassIdentifier: Abyssal::Abyssal.ItemData
+  kind: 0
+  displayName: "Kit m\xE9dico"
+  restore: 40
+  amount: 1
+  maxCarried: 3
+  glow: {r: 0.3, g: 1, b: 0.5, a: 1}
+  prefab: {fileID: 4759520855180179515, guid: dcb516f32f6363f4eb351dac8b553bfe, type: 3}

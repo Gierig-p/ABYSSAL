@@ -109,7 +109,7 @@ Shader "Abyssal/RetroLit"
                     float e = abs(AbyssNoise(i.os * 9.0 + float3(0, _Time.y * 7.0, floor(_Time.y * 18.0))) - 0.5);
                     col += float3(0.25, 0.75, 1.0) * smoothstep(0.045, 0.0, e) * 2.4 * _Electrify + float3(0.02, 0.09, 0.14) * _Electrify;
                 }
-                col = lerp(col, float3(1.0, 0.82, 0.74) * (0.4 + lum), _Flash);
+                col = lerp(col, float3(1.0, 0.82, 0.74) * (0.4 + lum), _Flash * 0.5);
                 return float4(_ViewModel > 0.5 ? col : AbyssFog(col, i.ws), t.a * i.c.a);
             }
             ENDHLSL

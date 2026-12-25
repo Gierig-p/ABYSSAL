@@ -52,13 +52,14 @@ Shader "Abyssal/RetroParticle"
                 {
                     AbyssSurface s; s.position = i.ws; s.view = normalize(_WorldSpaceCameraPos - i.ws); s.normal = s.view; s.screenUV = GetNormalizedScreenSpaceUV(i.cs); s.wrap = 1.0; s.gloss = 1; s.specular = 0;
                     float3 d, sp; AbyssLighting(s, d, sp);
-                    col *= lerp(1.0, d + SampleSH(float3(0,1,0)) + 0.03, _Lit);
+                    col *= lerp(1.0, min(d, 1.1) + SampleSH(float3(0,1,0)) + 0.03, _Lit);
                 }
                 if (_Cone > 0.5)
                 {
                     // Some nas bordas da silhueta para parecer volume.
                     float e = abs(dot(normalize(i.n), normalize(_WorldSpaceCameraPos - i.ws)));
-                    t.a *= smoothstep(0.0, 0.85, e) * saturate(distance(_WorldSpaceCameraPos, i.ws) * 0.5 - 0.3);
+                    e = smoothstep(0.05, 1.0, e); float fall = saturate(1.0 - i.uv.y);
+                    t.a *= e * e * fall * fall * smoothstep(1.5, 9.0, distance(_WorldSpaceCameraPos, i.ws));
                     t.a *= 0.75 + 0.5 * AbyssNoise(i.ws * 1.6 + float3(0, _Time.y * 0.15, 0));
                 }
                 else if (_Steps > 0.5) t.a = floor(t.a * _Steps + 0.5) / _Steps;

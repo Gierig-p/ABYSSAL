@@ -17,7 +17,7 @@ namespace Abyssal
 
         void Start() { cabinRest = cabin.localPosition; if (!LevelManager.I.HasFlag(openFlag)) cabin.localPosition = cabinRest + Vector3.up * descent; }
         public string Prompt => "Descer para a Estação Hadal";
-        public bool CanInteract => LevelManager.I.HasFlag(openFlag) && !leaving;
+        public bool CanInteract => LevelManager.I.HasFlag(openFlag) && !leaving && (insideZone == null || (PlayerRig.I != null && insideZone.bounds.Contains(PlayerRig.I.transform.position + Vector3.up)));
 
         void Update()
         {

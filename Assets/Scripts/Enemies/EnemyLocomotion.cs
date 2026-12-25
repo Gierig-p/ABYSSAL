@@ -95,6 +95,14 @@ namespace Abyssal
                     if (CanUse) agent.Move(knock * dt);
                     knock = Vector3.MoveTowards(knock, Vector3.zero, 16f * dt);
                 }
+                // Mantém o corpo inclinado para a frente fora da câmera do jogador.
+                var rig = PlayerRig.I;
+                if (rig != null && CanUse && enemy.Alive)
+                {
+                    Vector3 away = transform.position - rig.transform.position; float dy = Mathf.Abs(away.y); away.y = 0f;
+                    float gap = bodyRadius + 0.88f, dist = away.magnitude;
+                    if (dy < 1.5f && dist < gap && dist > 0.01f) agent.Move(away / dist * Mathf.Min((gap - dist) * 9f, 6f) * dt);
+                }
                 return;
             }
             leapTime += dt;
